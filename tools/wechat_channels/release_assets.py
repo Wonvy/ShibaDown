@@ -45,9 +45,13 @@ def prepare(version, target):
         "binaries = collect_dynamic_libs('mitmproxy_rs')\n"
         "hiddenimports = []  # Regular proxy does not load the local redirector.\n",
         encoding='utf-8')
-    from PIL import Image
-    with Image.open(ROOT/'extension/icons/icon128.png') as source:
-        source.convert('RGBA').save(target/'ShibaDownChannels.ico',sizes=[(16,16),(32,32),(48,48),(128,128)])
+    ico_source = ROOT/'packaging/windows/ShibaDown.ico'
+    if ico_source.exists():
+        shutil.copy2(ico_source, target/'ShibaDownChannels.ico')
+    else:
+        from PIL import Image
+        with Image.open(ROOT/'extension/icons/icon128.png') as source:
+            source.convert('RGBA').save(target/'ShibaDownChannels.ico',sizes=[(16,16),(32,32),(48,48),(128,128)])
     resource = """VSVersionInfo(
  ffi=FixedFileInfo(filevers=VERSION_TUPLE,prodvers=VERSION_TUPLE,mask=0x3f,flags=0x0,OS=0x40004,fileType=0x1,subtype=0x0,date=(0,0)),
  kids=[StringFileInfo([StringTable('080404B0',[

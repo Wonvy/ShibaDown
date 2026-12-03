@@ -74,23 +74,7 @@ foreach ($notice in Get-ChildItem -LiteralPath $ffmpeg -File -Recurse | Where-Ob
 $manifest = Get-Content -LiteralPath "$payload\extension\manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $version = $manifest.version
 $icon = Join-Path $build 'ShibaDown.ico'
-# ICO can contain the existing PNG images directly, preserving the extension artwork.
-$sizes = @(16, 32, 48, 128)
-$images = @($sizes | ForEach-Object { ,([IO.File]::ReadAllBytes("$repo\extension\icons\icon$_.png")) })
-$stream = [IO.File]::Create($icon)
-$writer = New-Object IO.BinaryWriter $stream
-try {
-    $writer.Write([uint16]0); $writer.Write([uint16]1); $writer.Write([uint16]$sizes.Count)
-    $offset = 6 + 16 * $sizes.Count
-    for ($i = 0; $i -lt $sizes.Count; $i++) {
-        $writer.Write([byte]$sizes[$i]); $writer.Write([byte]$sizes[$i])
-        $writer.Write([byte]0); $writer.Write([byte]0)
-        $writer.Write([uint16]1); $writer.Write([uint16]32)
-        $writer.Write([uint32]$images[$i].Length); $writer.Write([uint32]$offset)
-        $offset += $images[$i].Length
-    }
-    foreach ($bytes in $images) { $writer.Write([byte[]]$bytes) }
-} finally { $writer.Dispose(); $stream.Dispose() }
+Copy-Item -LiteralPath "$PSScriptRoot\ShibaDown.ico" -Destination $icon -Force
 
 if (!$Compiler) {
     $candidates = @(
