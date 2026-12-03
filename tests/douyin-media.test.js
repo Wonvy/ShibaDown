@@ -8,7 +8,7 @@ const mediaSource = fs.readFileSync(path.join(__dirname, "../extension/douyin-me
 const pageSource = fs.readFileSync(path.join(__dirname, "../extension/douyin-page.js"), "utf8");
 const context = vm.createContext({ URL });
 vm.runInContext(mediaSource, context);
-const parse = (data) => JSON.parse(JSON.stringify(context.CLIPGO_DOUYIN.parse(data)));
+const parse = (data) => JSON.parse(JSON.stringify(context.SHIBADOWN_DOUYIN.parse(data)));
 const ID = "7658580633765904561";
 const ORIGIN = "https://www.douyin.com";
 const API = ORIGIN + "/aweme/v1/web/aweme/detail/?aweme_id=" + ID;
@@ -184,7 +184,7 @@ test("Fetch bridge observes a clone, preserves the original promise/body and mak
   assert.equal(b.fetchCalls[0].receiver, b.window);
   assert.equal(b.posted.length, 1);
   assert.equal(b.posted[0].target, ORIGIN);
-  assert.equal(b.posted[0].message.type, "clipgo:douyin-media");
+  assert.equal(b.posted[0].message.type, "shibadown:douyin-media");
   assert.equal(b.posted[0].message.records[0].id, ID);
 });
 
@@ -270,7 +270,7 @@ test("Bridge replay requires matching window/origin and retains only the latest 
   xhr.respond({ aweme_list: Array.from({ length: 100 }, (_, i) => note(String(i + 1))) });
   xhr.respond({ aweme_list: Array.from({ length: 5 }, (_, i) => note(String(i + 101))) });
   const count = b.posted.length;
-  const data = { type: "clipgo:douyin-media-request" };
+  const data = { type: "shibadown:douyin-media-request" };
   b.handlers.message({ source: {}, origin: ORIGIN, data });
   b.handlers.message({ source: b.window, origin: "https://evil.example", data });
   assert.equal(b.posted.length, count);

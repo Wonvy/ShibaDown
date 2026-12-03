@@ -29,7 +29,7 @@ def duration_text(value):
 def build_view(app):
     from .cards import VideoCards, BACKGROUND
     root = app.root
-    root.title('ClipGo · 视频号')
+    root.title('ShibaDown · 视频号')
     width = min(1080, max(850, root.winfo_screenwidth() - 100))
     height = min(780, max(640, root.winfo_screenheight() - 120))
     root.geometry(f'{width}x{height}')
@@ -62,7 +62,7 @@ def build_view(app):
     outer.rowconfigure(2, weight=1)
     header = ttk.Frame(outer)
     header.grid(row=0, column=0, sticky='ew', pady=(0, 22))
-    ttk.Label(header, text='ClipGo', font=('Segoe UI', 24, 'bold')).pack(side='left')
+    ttk.Label(header, text='ShibaDown', font=('Segoe UI', 24, 'bold')).pack(side='left')
     ttk.Label(header, text='视频号', foreground='#8B9791', font=('Microsoft YaHei UI', 11)).pack(side='left', padx=(14, 0), pady=(9, 0))
     app.scan_button = ttk.Button(header, text='刷新视频', style='Primary.TButton', command=app.scan)
     app.scan_button.pack(side='right', padx=(10, 0))

@@ -22,8 +22,8 @@ internal static class SetupGuide
         }
         catch (Exception error)
         {
-            MessageBox.Show("Could not open ClipGo setup. Open welcome.html in the installation folder for manual instructions.\n\n" + error.Message,
-                "ClipGo Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Could not open ShibaDown setup. Open welcome.html in the installation folder for manual instructions.\n\n" + error.Message,
+                "ShibaDown Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

@@ -1,12 +1,12 @@
-/* global CLIPGO, CLIPGO_DOUYIN */
+/* global SHIBADOWN, SHIBADOWN_DOUYIN */
 // In-page quick download button for supported video sites.
 // One floating button lives in a closed shadow root on <body>; when the mouse is
 // over a video thumbnail or player, it's positioned over that element's top-left
 // corner. Living outside the page's DOM tree means it never triggers the
 // thumbnail's own link, and it sits above YouTube's hover preview.
 (() => {
-  if (window.__clipgoQuick) return;
-  window.__clipgoQuick = true;
+  if (window.__shibadownQuick) return;
+  window.__shibadownQuick = true;
 
   const MIN_W = 100;
   const MIN_H = 56;
@@ -35,9 +35,9 @@
 
   // ---------------------------------------------------------------- UI
 
-  const host = document.createElement("clipgo-quick");
-  host.setAttribute("data-clipgo-version", "1.2.3");
-  if (domSite === "douyin") host.setAttribute("data-clipgo-media-parser", typeof CLIPGO_DOUYIN === "undefined" ? "missing" : "ready");
+  const host = document.createElement("shibadown-quick");
+  host.setAttribute("data-shibadown-version", "1.2.3");
+  if (domSite === "douyin") host.setAttribute("data-shibadown-media-parser", typeof SHIBADOWN_DOUYIN === "undefined" ? "missing" : "ready");
   host.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;";
   const root = host.attachShadow({ mode: "closed" });
   // Built with DOM calls, not innerHTML: YouTube enforces Trusted Types.
@@ -73,7 +73,7 @@
   const btn = document.createElement("button");
   btn.className = "btn";
   btn.type = "button";
-  btn.title = CLIPGO.t("content_download_title", "用 ClipGo 下载为 MP4", []);
+  btn.title = SHIBADOWN.t("content_download_title", "用 ShibaDown 下载为 MP4", []);
   const SVG = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -84,7 +84,7 @@
   path.setAttribute("d", "M12 4v11M7 10.5l5 5 5-5M5 20h14");
   svg.appendChild(path);
   const label = document.createElement("span");
-  label.textContent = CLIPGO.t("content_mp4", "MP4", []);
+  label.textContent = SHIBADOWN.t("content_mp4", "MP4", []);
   btn.append(svg, label);
   const toastEl = document.createElement("div");
   toastEl.className = "toast";
@@ -118,21 +118,21 @@
 
   function videoLinkIn(container) {
     for (const a of container.querySelectorAll("a[href]")) {
-      const info = CLIPGO.detect(a.href);
+      const info = SHIBADOWN.detect(a.href);
       if (info && info.isVideo) return info.url;
     }
     return null;
   }
 
   function pageVideoUrl() {
-    const info = CLIPGO.detect(location.href);
+    const info = SHIBADOWN.detect(location.href);
     return info && info.isVideo ? info.url : null;
   }
 
   function siteVideoUrl(raw) {
     let absolute;
     try { absolute = new URL(raw, location.href).href; } catch (_) { return null; }
-    const info = CLIPGO.detect(absolute);
+    const info = SHIBADOWN.detect(absolute);
     return info && info.isVideo && info.site === domSite ? info.url : null;
   }
 
@@ -239,17 +239,17 @@
       douyinRecords.set(record.id, { id: record.id, url, title, ...(formats.length ? { formats } : {}) });
       while (douyinRecords.size > 100) douyinRecords.delete(douyinRecords.keys().next().value);
     }
-    host.setAttribute("data-clipgo-media-count", String(douyinRecords.size));
+    host.setAttribute("data-shibadown-media-count", String(douyinRecords.size));
   }
 
   function readDouyinRenderData() {
-    if (typeof CLIPGO_DOUYIN === "undefined") return;
+    if (typeof SHIBADOWN_DOUYIN === "undefined") return;
     const script = document.getElementById("RENDER_DATA");
     const raw = script && script.textContent;
     if (!raw || raw.length > 2 * 1024 * 1024 || raw === lastDouyinRenderData) return;
     lastDouyinRenderData = raw;
     // Captured responses are newer than the initial page snapshot.
-    try { cacheDouyinRecords(CLIPGO_DOUYIN.parse(raw), false); } catch (_) { /* Incomplete page data is optional. */ }
+    try { cacheDouyinRecords(SHIBADOWN_DOUYIN.parse(raw), false); } catch (_) { /* Incomplete page data is optional. */ }
   }
 
   function douyinRecordFor(videoUrl) {
@@ -403,7 +403,7 @@
   }
 
   function twitterLink(raw) {
-    const info = CLIPGO.detect(raw);
+    const info = SHIBADOWN.detect(raw);
     if (!info || info.site !== "twitter" || !info.isVideo) return null;
     const match = info.url.match(/\/status\/(\d+)(\/(?:video|photo)\/\d+)?$/);
     return match ? { url: info.url, statusId: match[1], attachment: !!match[2] } : null;
@@ -455,7 +455,7 @@
     // 1. A thumbnail-sized link to a video (feeds, search, sidebar, grids).
     const a = el.closest && el.closest("a[href]");
     if (a) {
-      const info = CLIPGO.detect(a.href);
+      const info = SHIBADOWN.detect(a.href);
       if (info && info.isVideo && bigEnough(a)) return { url: info.url, el: a };
     }
 
@@ -465,7 +465,7 @@
       const card = el.closest && el.closest(".bili-video-card, .video-card, .video-page-card-small, .small-item");
       if (card) {
         for (const link of card.querySelectorAll("a[href]")) {
-          const info = CLIPGO.detect(link.href);
+          const info = SHIBADOWN.detect(link.href);
           if (info && info.site === "bilibili" && info.isVideo && bigEnough(link)) {
             return { url: info.url, el: link };
           }
@@ -574,14 +574,14 @@
       const t = taskFor(current.url);
       if (t && ACTIVE.has(t.status)) {
         btn.classList.add("busy");
-        label.textContent = t.status === "merging" ? CLIPGO.t("content_merging", "合并中…", [])
-          : typeof t.percent === "number" && t.status === "running" ? CLIPGO.t("content_percent", "$1%", [t.percent.toFixed(0)])
-            : CLIPGO.t("content_preparing", "准备中…", []);
+        label.textContent = t.status === "merging" ? SHIBADOWN.t("content_merging", "合并中…", [])
+          : typeof t.percent === "number" && t.status === "running" ? SHIBADOWN.t("content_percent", "$1%", [t.percent.toFixed(0)])
+            : SHIBADOWN.t("content_preparing", "准备中…", []);
       } else if (t && t.status === "done") {
         btn.classList.add("ok");
-        label.textContent = CLIPGO.t("content_downloaded_again", "已下载 · 再下", []);
+        label.textContent = SHIBADOWN.t("content_downloaded_again", "已下载 · 再下", []);
       } else {
-        label.textContent = CLIPGO.t("content_mp4", "MP4", []);
+        label.textContent = SHIBADOWN.t("content_mp4", "MP4", []);
       }
     }
     btn.classList.add("show");
@@ -651,20 +651,20 @@
     let title = domSite ? currentTitle(current.el, url === siteVideoUrl(location.href)) : "";
     const media = douyinMediaFor(url, url, current.el);
     if (media) title = douyinTitle(url, title);
-    flash = { url, text: CLIPGO.t("content_starting", "启动中…", []), cls: "busy", until: Date.now() + 10000 };
+    flash = { url, text: SHIBADOWN.t("content_starting", "启动中…", []), cls: "busy", until: Date.now() + 10000 };
     render();
     let r;
     try {
       r = await chrome.runtime.sendMessage({ cmd: "download", url, ...(title ? { title } : {}), ...(media ? { media } : {}) });
     } catch (err) {
-      r = { ok: false, error: CLIPGO.t("content_extension_updated", "ClipGo 已更新，请刷新此页面后再试", []) };
+      r = { ok: false, error: SHIBADOWN.t("content_extension_updated", "ShibaDown 已更新，请刷新此页面后再试", []) };
     }
     if (r && r.ok) {
-      flash = { url, text: CLIPGO.t("content_started", "✓ 已开始", []), cls: "ok", until: Date.now() + 1500 };
-      toast(CLIPGO.t("content_download_started", "已开始下载，进度可在 ClipGo 图标里查看", []));
+      flash = { url, text: SHIBADOWN.t("content_started", "✓ 已开始", []), cls: "ok", until: Date.now() + 1500 };
+      toast(SHIBADOWN.t("content_download_started", "已开始下载，进度可在 ShibaDown 图标里查看", []));
     } else {
-      flash = { url, text: CLIPGO.t("content_failed", "失败", []), cls: "err", until: Date.now() + 2500 };
-      toast((r && r.error) || CLIPGO.t("content_download_failed", "下载失败", []), 5000, CLIPGO.t("content_error_prefix", "ClipGo：", []));
+      flash = { url, text: SHIBADOWN.t("content_failed", "失败", []), cls: "err", until: Date.now() + 2500 };
+      toast((r && r.error) || SHIBADOWN.t("content_download_failed", "下载失败", []), 5000, SHIBADOWN.t("content_error_prefix", "ShibaDown：", []));
     }
     render();
     setTimeout(relookup, 1600);
@@ -676,10 +676,10 @@
   if (domSite === "douyin") {
     window.addEventListener("message", (event) => {
       if (event.source !== window || event.origin !== location.origin || !event.data
-        || event.data.type !== "clipgo:douyin-media") return;
+        || event.data.type !== "shibadown:douyin-media") return;
       cacheDouyinRecords(event.data.records);
     });
-    window.postMessage({ type: "clipgo:douyin-media-request" }, location.origin);
+    window.postMessage({ type: "shibadown:douyin-media-request" }, location.origin);
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -688,14 +688,14 @@
   });
 
   chrome.storage.local.get({ settings: {}, tasks: [] }).then((s) => {
-    enabled = { ...CLIPGO.DEFAULT_SETTINGS, ...s.settings }.quickButton;
+    enabled = { ...SHIBADOWN.DEFAULT_SETTINGS, ...s.settings }.quickButton;
     tasks = s.tasks;
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     if (changes.settings) {
-      enabled = { ...CLIPGO.DEFAULT_SETTINGS, ...changes.settings.newValue }.quickButton;
+      enabled = { ...SHIBADOWN.DEFAULT_SETTINGS, ...changes.settings.newValue }.quickButton;
       if (!enabled) setCurrent(null);
     }
     if (changes.tasks) {
@@ -704,7 +704,7 @@
       for (const t of tasks) {
         const was = before.get(t.id);
         if (was && was !== t.status && t.status === "error" && document.visibilityState === "visible") {
-          toast(t.error || "", 6000, CLIPGO.t("content_download_failed_prefix", "下载失败：", []));
+          toast(t.error || "", 6000, SHIBADOWN.t("content_download_failed_prefix", "下载失败：", []));
         }
       }
       if (current) scheduleRender();

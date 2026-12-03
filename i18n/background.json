@@ -224,11 +224,11 @@
     "ko": "브라우저 또는 확장 프로그램이 다시 시작되어 작업이 중단되었습니다. 다시 시도해 주세요."
   },
   "bg_host_not_found": {
-    "zh_CN": "未检测到 ClipGo 本地助手，请先运行安装脚本",
-    "zh_TW": "找不到 ClipGo 本機助手，請先執行安裝程式",
-    "en": "ClipGo's local helper was not found. Run the installer first.",
-    "ja": "ClipGo のローカルヘルパーが見つかりません。先にインストーラーを実行してください。",
-    "ko": "ClipGo 로컬 도우미를 찾을 수 없습니다. 먼저 설치 프로그램을 실행해 주세요."
+    "zh_CN": "未检测到 ShibaDown 本地助手，请先运行安装脚本",
+    "zh_TW": "找不到 ShibaDown 本機助手，請先執行安裝程式",
+    "en": "ShibaDown's local helper was not found. Run the installer first.",
+    "ja": "ShibaDown のローカルヘルパーが見つかりません。先にインストーラーを実行してください。",
+    "ko": "ShibaDown 로컬 도우미를 찾을 수 없습니다. 먼저 설치 프로그램을 실행해 주세요."
   },
   "bg_host_forbidden": {
     "zh_CN": "本地助手拒绝了此扩展（扩展 ID 不匹配），请重新运行安装脚本",
@@ -420,11 +420,11 @@
     "ko": "다운로드 중"
   },
   "bg_download_complete": {
-    "zh_CN": "ClipGo 下载完成",
-    "zh_TW": "ClipGo 下載完成",
-    "en": "ClipGo download complete",
-    "ja": "ClipGo ダウンロード完了",
-    "ko": "ClipGo 다운로드 완료"
+    "zh_CN": "ShibaDown 下载完成",
+    "zh_TW": "ShibaDown 下載完成",
+    "en": "ShibaDown download complete",
+    "ja": "ShibaDown ダウンロード完了",
+    "ko": "ShibaDown 다운로드 완료"
   },
   "bg_supported_sites": {
     "zh_CN": "支持 YouTube、Instagram、B站、X、小红书、TikTok、抖音和腾讯视频链接",
@@ -483,24 +483,24 @@
     "ko": "오류가 발생했습니다: $1"
   },
   "bg_menu_link": {
-    "zh_CN": "用 ClipGo 下载这个视频 (MP4)",
-    "zh_TW": "使用 ClipGo 下載這部影片 (MP4)",
-    "en": "Download this video with ClipGo (MP4)",
-    "ja": "この動画を ClipGo でダウンロード (MP4)",
-    "ko": "ClipGo로 이 동영상 다운로드(MP4)"
+    "zh_CN": "用 ShibaDown 下载这个视频 (MP4)",
+    "zh_TW": "使用 ShibaDown 下載這部影片 (MP4)",
+    "en": "Download this video with ShibaDown (MP4)",
+    "ja": "この動画を ShibaDown でダウンロード (MP4)",
+    "ko": "ShibaDown으로 이 동영상 다운로드(MP4)"
   },
   "bg_menu_page": {
-    "zh_CN": "用 ClipGo 下载当前视频 (MP4)",
-    "zh_TW": "使用 ClipGo 下載目前影片 (MP4)",
-    "en": "Download the current video with ClipGo (MP4)",
-    "ja": "現在の動画を ClipGo でダウンロード (MP4)",
-    "ko": "ClipGo로 현재 동영상 다운로드(MP4)"
+    "zh_CN": "用 ShibaDown 下载当前视频 (MP4)",
+    "zh_TW": "使用 ShibaDown 下載目前影片 (MP4)",
+    "en": "Download the current video with ShibaDown (MP4)",
+    "ja": "現在の動画を ShibaDown でダウンロード (MP4)",
+    "ko": "ShibaDown으로 현재 동영상 다운로드(MP4)"
   },
   "bg_download_failed": {
-    "zh_CN": "ClipGo 无法下载",
-    "zh_TW": "ClipGo 無法下載",
-    "en": "ClipGo could not download",
-    "ja": "ClipGo でダウンロードできません",
-    "ko": "ClipGo 다운로드 실패"
+    "zh_CN": "ShibaDown 无法下载",
+    "zh_TW": "ShibaDown 無法下載",
+    "en": "ShibaDown could not download",
+    "ja": "ShibaDown でダウンロードできません",
+    "ko": "ShibaDown 다운로드 실패"
   }
 }

@@ -18,7 +18,7 @@ from tkinter import filedialog, messagebox, ttk
 from .download import Cancelled, DownloadError, download_video
 from .view import build_view, duration_text
 
-BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ClipGoChannels'
+BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ShibaDownChannels'
 CONF = BASE / 'certificate'
 STATE = BASE / 'session.json'
 MARKER = BASE / 'trusted-certificate.json'
@@ -100,7 +100,7 @@ class App:
         self.events = queue.Queue()
         self.last_state = 0
         self.closing = False
-        self.folder = tk.StringVar(value=str(Path.home() / 'Downloads' / 'ClipGo视频号'))
+        self.folder = tk.StringVar(value=str(Path.home() / 'Downloads' / 'ShibaDown视频号'))
         self.status = tk.StringVar(value='请在微信独立视频号窗口播放，再读取视频')
         self.detail = tk.StringVar(value='直接读取视频号已加载的地址，不修改微信，不接管网络。')
         self.search = tk.StringVar()
@@ -183,8 +183,8 @@ class App:
             self.render_candidates()
             self.last_state = 0
             trust_certificate()
-            env = dict(os.environ, CLIPGO_CHANNELS_STATE=str(STATE),
-                       CLIPGO_PARENT_PID=str(os.getpid()))
+            env = dict(os.environ, SHIBADOWN_CHANNELS_STATE=str(STATE),
+                       SHIBADOWN_PARENT_PID=str(os.getpid()))
             # No HTTP request logs are retained. The addon writes sanitized status only.
             self.process = subprocess.Popen(capture_command(), env=env, stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
@@ -592,7 +592,7 @@ def main():
         pass
     lock = InstanceLock(BASE / 'instance.lock')
     if not lock.acquire():
-        ctypes.windll.user32.MessageBoxW(None, '视频号助手已经打开，请使用现有窗口。', 'ClipGo 视频号', 0x40)
+        ctypes.windll.user32.MessageBoxW(None, '视频号助手已经打开，请使用现有窗口。', 'ShibaDown 视频号', 0x40)
         return
     app = None
     try:

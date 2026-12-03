@@ -1,4 +1,4 @@
-ClipGo Channels 1.1.0 — third-party component notices
+ShibaDown Channels 1.1.0 — third-party component notices
 
 This file describes the Windows x64 HTML desktop release, including its
 optional regular HTTPS page proxy. The accompanying

@@ -58,7 +58,7 @@ class WebFrontendTests(unittest.TestCase):
         for item in items:
             item.update(recognized=item['id']!='pending',status='ready' if item['id']!='pending' else 'pending',thumbnail_state='ready' if item['thumbnail'] else 'unavailable')
             item.setdefault('engagement', {name:None for name in ('recommend','share','like','comment')})
-        initial = {'revision':1,'source':'all','folder':r'C:\Users\Wonvy\Downloads\ClipGo视频号','scan':{'state':'done','message':'已读取'},'items':items,'download':{'state':'idle'},'preview':{'state':'idle'}}
+        initial = {'revision':1,'source':'all','folder':r'C:\Users\Wonvy\Downloads\ShibaDown视频号','scan':{'state':'done','message':'已读取'},'items':items,'download':{'state':'idle'},'preview':{'state':'idle'}}
         self.page.add_init_script('''window.mockState = ''' + json.dumps(initial, ensure_ascii=False) + ''';
           window.bridgeCalls=[];
           window.mockCatalog=structuredClone(mockState.items);
@@ -85,7 +85,7 @@ class WebFrontendTests(unittest.TestCase):
             close_preview:async()=>{bridgeCalls.push(['close_preview']);mockState.preview={state:'idle'};mockState.revision++;return {ok:true};}
           }};''')
         self.page.goto(ASSETS.as_uri())
-        self.page.wait_for_function('window.clipgoDiagnostics && window.clipgoDiagnostics().cards === 6')
+        self.page.wait_for_function('window.shibadownDiagnostics && window.shibadownDiagnostics().cards === 6')
 
     def tearDown(self):
         try:
@@ -273,7 +273,7 @@ class WebFrontendTests(unittest.TestCase):
         self.page.locator('#settings-trigger').click()
         self.page.locator('#filter-all').click()
         self.assertEqual(self.page.locator('[data-video-id]').count(),7)
-        self.assertEqual(self.page.evaluate('clipgoDiagnostics().titled'),6)
+        self.assertEqual(self.page.evaluate('shibadownDiagnostics().titled'),6)
         self.page.locator('#search').fill('不存在的标题关键词')
         self.assertTrue(self.page.locator('#empty-state').is_visible())
         self.assertFalse(self.page.locator('#empty-refresh').is_visible())
@@ -406,7 +406,7 @@ class WebFrontendTests(unittest.TestCase):
             self.skipTest('Optional local FFmpeg test runtime is unavailable')
         server = PlaybackServer()
         try:
-            with tempfile.TemporaryDirectory(prefix='clipgo-player-test-') as temporary:
+            with tempfile.TemporaryDirectory(prefix='shibadown-player-test-') as temporary:
                 path = Path(temporary) / 'sample.mp4'
                 subprocess.run([str(ffmpeg),'-hide_banner','-loglevel','error','-f','lavfi','-i',
                     'color=c=0x4e956f:s=160x240:r=10:d=8','-c:v','libx264','-pix_fmt','yuv420p',
@@ -433,11 +433,11 @@ class WebFrontendTests(unittest.TestCase):
 
     def test_responsive_layout_and_actual_thumbnail_rendering(self):
         self.page.wait_for_function("[...document.querySelectorAll('img[data-cover]')].filter(i=>!i.hidden).every(i=>i.complete&&i.naturalWidth>0)")
-        self.assertEqual(self.page.evaluate('clipgoDiagnostics().thumbnails'),4)
+        self.assertEqual(self.page.evaluate('shibadownDiagnostics().thumbnails'),4)
         for width in (1120,840,600):
             self.page.set_viewport_size({'width':width,'height':800})
             self.page.wait_for_timeout(100)
-            self.assertFalse(self.page.evaluate('clipgoDiagnostics().horizontalOverflow'))
+            self.assertFalse(self.page.evaluate('shibadownDiagnostics().horizontalOverflow'))
             overlapping = self.page.evaluate("""[...document.querySelectorAll('.card-bottom')].some(row=>{
               const a=row.querySelector('.card-author').getBoundingClientRect(),b=row.querySelector('.card-download').getBoundingClientRect();
               return a.right>b.left+1;

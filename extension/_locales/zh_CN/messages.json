@@ -1,9 +1,9 @@
 {
   "appDescription": {
-    "message": "使用 ClipGo 本地助手，将支持平台的视频保存为 MP4。支持多个视频平台，需单独安装助手。"
+    "message": "使用 ShibaDown 本地助手，将支持平台的视频保存为 MP4。支持多个视频平台，需单独安装助手。"
   },
   "appName": {
-    "message": "ClipGo - 多平台视频下载"
+    "message": "ShibaDown - 多平台视频下载"
   },
   "bg_already_downloading": {
     "message": "这个视频正在下载中"
@@ -21,10 +21,10 @@
     "message": "抖音播放地址已失效，请刷新视频页面、播放后再点重试"
   },
   "bg_download_complete": {
-    "message": "ClipGo 下载完成"
+    "message": "ShibaDown 下载完成"
   },
   "bg_download_failed": {
-    "message": "ClipGo 无法下载"
+    "message": "ShibaDown 无法下载"
   },
   "bg_host_disconnected": {
     "message": "与本地助手的连接已断开"
@@ -36,7 +36,7 @@
     "message": "本地助手拒绝了此扩展（扩展 ID 不匹配），请重新运行安装脚本"
   },
   "bg_host_not_found": {
-    "message": "未检测到 ClipGo 本地助手，请先运行安装脚本"
+    "message": "未检测到 ShibaDown 本地助手，请先运行安装脚本"
   },
   "bg_host_start_failed": {
     "message": "本地助手启动失败，请重新运行安装脚本"
@@ -54,10 +54,10 @@
     "message": "会员专属视频，需要登录有权限的账号"
   },
   "bg_menu_link": {
-    "message": "用 ClipGo 下载这个视频 (MP4)"
+    "message": "用 ShibaDown 下载这个视频 (MP4)"
   },
   "bg_menu_page": {
-    "message": "用 ClipGo 下载当前视频 (MP4)"
+    "message": "用 ShibaDown 下载当前视频 (MP4)"
   },
   "bg_network_error": {
     "message": "网络错误，请检查网络（或代理）后重试：$1"
@@ -228,19 +228,19 @@
     "message": "下载失败："
   },
   "content_download_started": {
-    "message": "已开始下载，进度可在 ClipGo 图标里查看"
+    "message": "已开始下载，进度可在 ShibaDown 图标里查看"
   },
   "content_download_title": {
-    "message": "用 ClipGo 下载为 MP4"
+    "message": "用 ShibaDown 下载为 MP4"
   },
   "content_downloaded_again": {
     "message": "已下载 · 再下"
   },
   "content_error_prefix": {
-    "message": "ClipGo："
+    "message": "ShibaDown："
   },
   "content_extension_updated": {
-    "message": "ClipGo 已更新，请刷新此页面后再试"
+    "message": "ShibaDown 已更新，请刷新此页面后再试"
   },
   "content_failed": {
     "message": "失败"
@@ -306,7 +306,7 @@
     "message": "本地助手状态"
   },
   "popup_helper_version": {
-    "message": "ClipGo 助手 $1 · yt-dlp $2"
+    "message": "ShibaDown 助手 $1 · yt-dlp $2"
   },
   "popup_login_note": {
     "message": "除 YouTube 可单独设置外，其他平台会自动使用本浏览器的登录状态。画质取决于账号权限；请只下载你有权保存的内容。"
@@ -327,7 +327,7 @@
     "message": "打开视频页，或粘贴视频链接"
   },
   "popup_post_hint": {
-    "message": "在帖子上右键 →「用 ClipGo 下载」，或粘贴链接"
+    "message": "在帖子上右键 →「用 ShibaDown 下载」，或粘贴链接"
   },
   "popup_preparing": {
     "message": "准备中…"
@@ -366,7 +366,7 @@
     "message": "设置"
   },
   "popup_setup_description": {
-    "message": "首次使用请安装 ClipGo 本地助手，即可将视频保存为 MP4。"
+    "message": "首次使用请安装 ShibaDown 本地助手，即可将视频保存为 MP4。"
   },
   "popup_setup_mac": {
     "message": "在终端运行："
@@ -375,7 +375,7 @@
     "message": "还差一步：安装本地助手"
   },
   "popup_setup_windows": {
-    "message": "运行 ClipGo Windows 安装包"
+    "message": "运行 ShibaDown Windows 安装包"
   },
   "popup_start_failed": {
     "message": "启动失败"

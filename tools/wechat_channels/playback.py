@@ -132,7 +132,7 @@ class PlaybackServer:
         self._authority = f'127.0.0.1:{self._server.server_address[1]}'
         self._thread = threading.Thread(target=self._server.serve_forever,
                                        kwargs={'poll_interval': .1}, daemon=True,
-                                       name='ClipGo player')
+                                       name='ShibaDown player')
         self._thread.start()
 
     def register(self, path):

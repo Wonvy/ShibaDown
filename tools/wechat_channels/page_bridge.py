@@ -125,7 +125,7 @@ def candidate_from_feed(feed):
             'engagement': engagement_from_feed(feed), 'source': 'page', 'seen_at': time.time()}
 
 
-def _message(value, fallback='请在 ClipGo 窗口查看下载状态。'):
+def _message(value, fallback='请在 ShibaDown 窗口查看下载状态。'):
     if not isinstance(value, str):
         return fallback
     value = value[:256].replace('\x00', '')
@@ -256,7 +256,7 @@ class PageBridge:
 
                 class Handler(BaseHTTPRequestHandler):
                     protocol_version = 'HTTP/1.0'
-                    server_version = 'ClipGo'
+                    server_version = 'ShibaDown'
 
                     def setup(self):
                         self.request.settimeout(3)
@@ -285,7 +285,7 @@ class PageBridge:
 
                     def _authorized(self):
                         expected_host = f'127.0.0.1:{self.server.server_port}'
-                        secrets_received = self.headers.get_all('X-ClipGo-Secret', [])
+                        secrets_received = self.headers.get_all('X-ShibaDown-Secret', [])
                         authorized = (bridge._active.is_set()
                                       and self.headers.get_all('Host', []) == [expected_host]
                                       and self.headers.get('Origin') is None
@@ -391,7 +391,7 @@ class PageBridge:
                 self._active.set()
                 self._thread = threading.Thread(target=self._server.serve_forever,
                                                 kwargs={'poll_interval': .1}, daemon=True,
-                                                name='ClipGo page bridge')
+                                                name='ShibaDown page bridge')
                 self._thread.start()
             return f'http://127.0.0.1:{self._server.server_port}'
 

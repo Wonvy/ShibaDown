@@ -1,8 +1,8 @@
-ClipGo for Windows - third-party software and source references
+ShibaDown for Windows - third-party software and source references
 Runtime versions recorded: 2026-11-09
 
 The third-party programs retain their own copyrights and licenses. Their
-license texts are in the adjacent licenses directory. ClipGo does not modify
+license texts are in the adjacent licenses directory. ShibaDown does not modify
 the supplied runtime executables. This notice identifies source locations;
 it does not state that all corresponding source archives are inside the EXE.
 

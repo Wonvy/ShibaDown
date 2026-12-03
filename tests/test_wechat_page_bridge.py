@@ -128,7 +128,7 @@ class PageBridgeTests(unittest.TestCase):
 
     def request(self, method, path, data=None, *, headers=None, raw=None):
         conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=3)
-        values = {'X-ClipGo-Secret': self.bridge.secret}
+        values = {'X-ShibaDown-Secret': self.bridge.secret}
         if raw is not None:
             body = raw
             values['Content-Type'] = 'application/json'
@@ -165,8 +165,8 @@ class PageBridgeTests(unittest.TestCase):
         self.assertNotIn('Access-Control-Allow-Origin', headers)
 
     def test_secret_origin_host_and_browser_preflight_are_rejected(self):
-        for headers in ({'X-ClipGo-Secret': ''}, {'X-ClipGo-Secret': '0' * 64},
-                        {'X-ClipGo-Secret': '\u00e9'}, {'Host': 'evil.test'},
+        for headers in ({'X-ShibaDown-Secret': ''}, {'X-ShibaDown-Secret': '0' * 64},
+                        {'X-ShibaDown-Secret': '\u00e9'}, {'Host': 'evil.test'},
                         {'Origin': 'https://channels.weixin.qq.com'}, {'Origin': 'null'}):
             with self.subTest(headers=headers):
                 status, response, _ = self.request('POST', '/download', {'feed': feed()}, headers=headers)
@@ -176,12 +176,12 @@ class PageBridgeTests(unittest.TestCase):
         self.candidate.assert_not_called()
 
     def test_duplicate_auth_and_host_headers_rejected(self):
-        for header in ('Host', 'X-ClipGo-Secret'):
+        for header in ('Host', 'X-ShibaDown-Secret'):
             conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=3)
             conn.putrequest('GET', '/status', skip_host=True)
             conn.putheader('Host', f'127.0.0.1:{self.port}')
-            conn.putheader('X-ClipGo-Secret', self.bridge.secret)
-            conn.putheader(header, self.bridge.secret if header == 'X-ClipGo-Secret' else f'127.0.0.1:{self.port}')
+            conn.putheader('X-ShibaDown-Secret', self.bridge.secret)
+            conn.putheader(header, self.bridge.secret if header == 'X-ShibaDown-Secret' else f'127.0.0.1:{self.port}')
             conn.endheaders()
             response = conn.getresponse()
             self.assertEqual(response.status, 403)
@@ -207,7 +207,7 @@ class PageBridgeTests(unittest.TestCase):
         self.addCleanup(conn.close)
         body = b'x' * (MAX_BODY + 32)
         conn.putrequest('POST', '/event')
-        conn.putheader('X-ClipGo-Secret', self.bridge.secret)
+        conn.putheader('X-ShibaDown-Secret', self.bridge.secret)
         conn.putheader('Content-Type', 'application/json')
         conn.putheader('Content-Length', str(len(body)))
         conn.endheaders(body[:8192])

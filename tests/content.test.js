@@ -95,7 +95,7 @@ async function page(url, tasks = []) {
   return {
     context, button, messages, body: document.body,
     bridge(records, overrides = {}) {
-      context.window.listeners.message({ source: context.window, origin: context.location.origin, data: { type: "clipgo:douyin-media", records }, ...overrides });
+      context.window.listeners.message({ source: context.window, origin: context.location.origin, data: { type: "shibadown:douyin-media", records }, ...overrides });
     },
     currentVideo(expectedUrl) {
       let response;
@@ -215,7 +215,7 @@ function permalink(container, url) {
   return link;
 }
 
-const tweet = "https://x.com/clipgo/status/1234567890123456789";
+const tweet = "https://x.com/shibadown/status/1234567890123456789";
 const quotedTweet = "https://x.com/other/status/9876543210987654321";
 
 test("X timeline player overlays use the owning timestamp, excluding quoted links", async () => {

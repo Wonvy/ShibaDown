@@ -22,7 +22,7 @@ from .memory import ScanError, scan_loaded_videos
 from .playback import PlaybackServer
 from .thumbnails import load_thumbnail
 
-BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ClipGoChannels'
+BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ShibaDownChannels'
 REPORT_PATH = BASE / 'last-web-state.json'
 MAX_ITEMS = 1000
 MAX_THUMBNAILS = 64
@@ -55,7 +55,7 @@ class Api:
         self._scanner = scanner or scan_loaded_videos
         self._downloader = downloader or download_video
         self._thumbnail_loader = thumbnail_loader or load_thumbnail
-        self._folder = Path(folder or Path.home() / 'Downloads' / 'ClipGo视频号')
+        self._folder = Path(folder or Path.home() / 'Downloads' / 'ShibaDown视频号')
         self._report_path = Path(report_path) if report_path else None
         self._source = 'all'
         self._revision = 0
@@ -214,7 +214,7 @@ class Api:
                     self._set_page_state({'state': 'disabled' if isinstance(exc, PageSetupCancelled) else 'error', 'message': message})
                 finally:
                     self._refresh_page_certificate()
-            self._page_worker = threading.Thread(target=change, daemon=True, name='ClipGo page button')
+            self._page_worker = threading.Thread(target=change, daemon=True, name='ShibaDown page button')
             self._page_worker.start()
         return {'ok': True}
 
@@ -264,7 +264,7 @@ class Api:
                     self._set_page_state({'state': 'error', 'message': message})
                 finally:
                     self._refresh_page_certificate()
-            self._page_worker = threading.Thread(target=remove, daemon=True, name='ClipGo remove certificate')
+            self._page_worker = threading.Thread(target=remove, daemon=True, name='ShibaDown remove certificate')
             self._page_worker.start()
         return {'ok': True}
 
@@ -293,7 +293,7 @@ class Api:
             self._diagnostics = {}
             self._revision += 1
             self._scan_worker = threading.Thread(target=self._scan_work,
-                args=(source, generation, cancel), daemon=True, name='ClipGo scan')
+                args=(source, generation, cancel), daemon=True, name='ShibaDown scan')
             self._scan_worker.start()
         return {'ok': True}
 
@@ -464,7 +464,7 @@ class Api:
         self._thumb_workers_started = True
         for index in range(3):
             threading.Thread(target=self._thumbnail_work, daemon=True,
-                             name=f'ClipGo cover {index}').start()
+                             name=f'ShibaDown cover {index}').start()
 
     def _thumbnail_work(self):
         while not self._stop.is_set():
@@ -516,7 +516,7 @@ class Api:
             self._item_states[ident] = 'downloading'
             self._revision += 1
             self._download_worker = threading.Thread(target=self._download_work,
-                args=(ident, candidate, folder, cancel), daemon=True, name='ClipGo download')
+                args=(ident, candidate, folder, cancel), daemon=True, name='ShibaDown download')
             self._download_worker.start()
         return {'ok': True}
 
@@ -597,7 +597,7 @@ class Api:
             self._preview_jobs.put_nowait((generation, ident, deepcopy(candidate), path, title, cancel))
             if self._preview_worker is None or not self._preview_worker.is_alive():
                 self._preview_worker = threading.Thread(target=self._preview_work,
-                    daemon=True, name='ClipGo preview')
+                    daemon=True, name='ShibaDown preview')
                 self._preview_worker.start()
         return {'ok': True}
 
@@ -645,7 +645,7 @@ class Api:
                 if path is None:
                     with self._lock:
                         if self._preview_temp is None:
-                            self._preview_temp = tempfile.TemporaryDirectory(prefix='clipgo-preview-')
+                            self._preview_temp = tempfile.TemporaryDirectory(prefix='shibadown-preview-')
                         folder = Path(self._preview_temp.name)
                     path = Path(self._downloader(candidate, folder, cancel, progress))
                     # Only this owned temporary directory is ever cleaned up.
@@ -832,7 +832,7 @@ class Api:
                         self._allow_close = True
                     if self._window is not None:
                         self._window.destroy()
-                threading.Thread(target=wait_and_close, daemon=True, name='ClipGo close').start()
+                threading.Thread(target=wait_and_close, daemon=True, name='ShibaDown close').start()
             return False
 
     def _shutdown(self):
@@ -924,7 +924,7 @@ def main(diagnostic_path=None, enable_page_button=False):
     from .runtime import InstanceLock, MARKER, untrust_certificate
     lock = InstanceLock(BASE / 'instance.lock')
     if diagnostic_path is None and not lock.acquire():
-        ctypes.windll.user32.MessageBoxW(None, '视频号助手已经打开，请使用现有窗口。', 'ClipGo 视频号', 0x40)
+        ctypes.windll.user32.MessageBoxW(None, '视频号助手已经打开，请使用现有窗口。', 'ShibaDown 视频号', 0x40)
         return
     if diagnostic_path is None:
         from .page_controller import certificate_requires_admin
@@ -940,7 +940,7 @@ def main(diagnostic_path=None, enable_page_button=False):
                 started = False
                 message = '未能申请管理员权限，请右键工具并选择“以管理员身份运行”。'
             if not started:
-                ctypes.windll.user32.MessageBoxW(None, message, 'ClipGo 视频号', 0x40)
+                ctypes.windll.user32.MessageBoxW(None, message, 'ShibaDown 视频号', 0x40)
             return
     import webview
     api = Api(report_path=None if diagnostic_path else REPORT_PATH,
@@ -960,7 +960,7 @@ def main(diagnostic_path=None, enable_page_button=False):
         webview.settings['ALLOW_DOWNLOADS'] = False
         webview.settings['ALLOW_FILE_URLS'] = False
         webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = False
-        window = webview.create_window('ClipGo · 视频号', str(entrypoint), js_api=api,
+        window = webview.create_window('ShibaDown · 视频号', str(entrypoint), js_api=api,
             width=1120, height=800, min_size=(840, 600), hidden=diagnostic_path is not None,
             background_color='#F6F7F9', text_select=True)
         api._window = window
@@ -993,7 +993,7 @@ def main(diagnostic_path=None, enable_page_button=False):
                         pending = bool(api._thumb_pending)
                     if not pending:
                         try:
-                            dom = window.evaluate_js('window.clipgoDiagnostics && window.clipgoDiagnostics()')
+                            dom = window.evaluate_js('window.shibadownDiagnostics && window.shibadownDiagnostics()')
                         except Exception:
                             dom = None
                         checked = _diagnostic_result(api._report(), dom, snapshot['revision'])
@@ -1019,7 +1019,7 @@ def main(diagnostic_path=None, enable_page_button=False):
         message = (str(exc) if isinstance(exc, PageSetupError) else
                    '新版界面未能启动。请确认软件文件完整，并已安装 Microsoft Edge WebView2 运行时。')
         ctypes.windll.user32.MessageBoxW(None, message,
-            'ClipGo 视频号', 0x10)
+            'ShibaDown 视频号', 0x10)
     finally:
         api._shutdown()
         lock.close()

@@ -68,7 +68,7 @@ async function popup(locale = 'en', options = {}) {
   if (!options.noApi) chrome.i18n = { getUILanguage: () => locale };
   const context = vm.createContext({
     document, chrome, navigator: { language: options.navigatorLanguage || locale },
-    CLIPGO: {
+    SHIBADOWN: {
       t: translate,
       localizeMessage: text => { localized.push(text); return options.localize?.(text) ?? text; },
       DEFAULT_SETTINGS: { quality: '1080' }, QUALITIES: [{ value: '1080', label: '1080p' }],

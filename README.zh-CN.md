@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="extension/icons/icon128.png" width="96" alt="ClipGo">
+<img src="extension/icons/icon128.png" width="96" alt="ShibaDown">
 
-# ClipGo
+# ShibaDown
 
 **鼠标一点，把在线视频保存为 MP4 的浏览器扩展**
 
@@ -12,16 +12,16 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
 
 [English](README.md) | **简体中文**
 
-[下载 Windows 安装包](https://github.com/Wonvy/ClipGo/releases/latest) · [支持页面](https://wonvy.github.io/ClipGo/) · [问题反馈](https://github.com/Wonvy/ClipGo/issues) · [开发文档](docs/DEVELOPMENT.md)
+[下载 Windows 安装包](https://github.com/Wonvy/ShibaDown/releases/latest) · [支持页面](https://wonvy.github.io/ShibaDown/) · [问题反馈](https://github.com/Wonvy/ShibaDown/issues) · [开发文档](docs/DEVELOPMENT.md)
 
 </div>
 
 <p align="center">
-  <img src="docs/images/showcase-zh_CN.png" width="860" alt="ClipGo 界面预览">
+  <img src="docs/images/showcase-zh_CN.png" width="860" alt="ShibaDown 界面预览">
 </p>
 
 > [!NOTE]
-> 请只保存你有权下载的内容。ClipGo 不绕过 DRM 和访问限制，实际可用画质取决于视频来源和你的账号观看权限。
+> 请只保存你有权下载的内容。ShibaDown 不绕过 DRM 和访问限制，实际可用画质取决于视频来源和你的账号观看权限。
 
 ---
 
@@ -44,7 +44,7 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
     <td width="40%" valign="top">
       <b>扩展弹窗</b><br>
       <sub>粘贴链接、选择画质、管理任务和设置</sub><br><br>
-      <img src="docs/images/popup-zh_CN.png" alt="ClipGo 扩展弹窗">
+      <img src="docs/images/popup-zh_CN.png" alt="ShibaDown 扩展弹窗">
     </td>
   </tr>
 </table>
@@ -70,16 +70,16 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
 ## 工作原理
 
 ```
-┌────────── 浏览器 (Edge / Chrome) ──────────┐          ┌──────── 本机：ClipGo 助手 ────────┐
+┌────────── 浏览器 (Edge / Chrome) ──────────┐          ┌──────── 本机：ShibaDown 助手 ────────┐
 │                                            │  Native  │                                   │
-│  页面「MP4」按钮 ─┐                         │ Messaging│  clipgo_host.py                   │
+│  页面「MP4」按钮 ─┐                         │ Messaging│  shibadown_host.py                   │
 │  右键菜单 ───────┼─► background.js ────────┼──────────┼─► yt-dlp  下载视频和音频          │
 │  扩展弹窗 ───────┘   任务列表 / 进度         │          │   ffmpeg  合并为 MP4              │
 │                                            │          │   deno    处理 YouTube 的 JS 验证  │
 └────────────────────────────────────────────┘          └───────────────────────────────────┘
 ```
 
-YouTube 等网站的高清视频是音视频分离的流，还带签名加密，纯浏览器扩展很难稳定下载。所以 ClipGo 分成两部分：
+YouTube 等网站的高清视频是音视频分离的流，还带签名加密，纯浏览器扩展很难稳定下载。所以 ShibaDown 分成两部分：
 
 | 部分 | 作用 |
 |---|---|
@@ -94,24 +94,24 @@ YouTube 等网站的高清视频是音视频分离的流，还带签名加密，
 
 ### Windows：离线安装包（推荐）
 
-1. 从 [Releases](https://github.com/Wonvy/ClipGo/releases/latest) 下载 `ClipGo-1.3.0-Windows-x64-Setup.exe`（已从 Chrome / Edge 商店安装扩展的用户，请下载 `ClipGo-1.3.0-Chrome-Edge-Windows-x64-Setup.exe`）
+1. 从 [Releases](https://github.com/Wonvy/ShibaDown/releases/latest) 下载 `ShibaDown-1.3.0-Windows-x64-Setup.exe`（已从 Chrome / Edge 商店安装扩展的用户，请下载 `ShibaDown-1.3.0-Chrome-Edge-Windows-x64-Setup.exe`）
 2. 双击运行，选择语言并安装。安装包已内置 Python、yt-dlp、FFmpeg、FFprobe 和 Deno，**不需要管理员权限，也不需要联网下载组件**
 3. 安装完成后会打开安装助手，按提示在 Chrome 或 Edge 中开启「开发者模式」并加载扩展文件夹
-4. 打开 ClipGo，右上角显示 **「● 助手已就绪」** 即完成。已打开的视频页面需要刷新一次
+4. 打开 ShibaDown，右上角显示 **「● 助手已就绪」** 即完成。已打开的视频页面需要刷新一次
 
-- 程序安装在 `%LOCALAPPDATA%\ClipGo`，请保留该目录
-- 可以从开始菜单的 **ClipGo Setup Guide** 再次打开安装助手
+- 程序安装在 `%LOCALAPPDATA%\ShibaDown`，请保留该目录
+- 可以从开始菜单的 **ShibaDown Setup Guide** 再次打开安装助手
 - 安装包目前未签名，可用 Release 页面提供的 SHA-256 校验
 
 ### macOS
 
-打开「终端」运行（路径换成你放 ClipGo 的位置）：
+打开「终端」运行（路径换成你放 ShibaDown 的位置）：
 
 ```bash
-bash ~/Downloads/ClipGo/host/install-mac.sh
+bash ~/Downloads/ShibaDown/host/install-mac.sh
 ```
 
-- 安装位置：`~/Library/Application Support/ClipGo`，会联网下载约 150 MB 组件（yt-dlp、FFmpeg、Deno）
+- 安装位置：`~/Library/Application Support/ShibaDown`，会联网下载约 150 MB 组件（yt-dlp、FFmpeg、Deno）
 - 使用系统自带的 Python 3；如提示缺少，先运行 `xcode-select --install`
 - 支持 Apple 芯片 (arm64) 和 Intel (x86_64)
 
@@ -120,7 +120,7 @@ bash ~/Downloads/ClipGo/host/install-mac.sh
 ### 从源码安装（Windows / macOS）
 
 ```bash
-git clone https://github.com/Wonvy/ClipGo.git
+git clone https://github.com/Wonvy/ShibaDown.git
 ```
 
 然后安装本地助手：
@@ -132,9 +132,9 @@ git clone https://github.com/Wonvy/ClipGo.git
 
 1. 打开扩展管理页：Edge 输入 `edge://extensions`，Chrome 输入 `chrome://extensions`
 2. 打开 **开发者模式**（Edge 在左侧栏，Chrome 在右上角）
-3. 点 **加载解压缩的扩展 / 加载已解压的扩展程序**，选择 ClipGo 里的 **`extension`** 文件夹
+3. 点 **加载解压缩的扩展 / 加载已解压的扩展程序**，选择 ShibaDown 里的 **`extension`** 文件夹
 4. 确认扩展 ID 是 `mnhnajpalaecohikjibocdeamfmnpena`
-5. 点工具栏的拼图图标，把 ClipGo 固定到工具栏
+5. 点工具栏的拼图图标，把 ShibaDown 固定到工具栏
 
 > [!TIP]
 > 扩展 ID 由 `manifest.json` 里的 `key` 固定，所以每台电脑、每个浏览器的 ID 都一样。助手只接受这个 ID（以及商店版本 ID）的连接。
@@ -148,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 - 需要 [NSIS](https://nsis.sourceforge.io/)；运行时组件的版本和 SHA256 固定在 `packaging/windows/runtime-lock.json`
 - 产物位于 `dist/`，不包含本机配置、Cookie 或下载记录
-- 加 `-LocalSetup` 参数会生成 `ClipGo-1.3.0-Local-Windows-x64-Setup.exe`，不覆盖商店配套的助手安装包
+- 加 `-LocalSetup` 参数会生成 `ShibaDown-1.3.0-Local-Windows-x64-Setup.exe`，不覆盖商店配套的助手安装包
 
 </details>
 
@@ -170,18 +170,18 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 ### 方式二：扩展弹窗
 
-1. 在视频页点工具栏上的 ClipGo 图标，链接会自动填好；也可以粘贴视频链接或包含链接的分享文案
+1. 在视频页点工具栏上的 ShibaDown 图标，链接会自动填好；也可以粘贴视频链接或包含链接的分享文案
 2. 选择画质，点 **「下载 MP4」**
 3. 下方 **下载任务** 列表显示进度，可以 **取消**、**重试**、**打开位置**
 
 ### 方式三：右键菜单
 
-- 在视频**链接**上右键 →「用 ClipGo 下载这个视频 (MP4)」（Instagram 信息流可在帖子时间戳上右键）
-- 在视频**页面**上右键 →「用 ClipGo 下载当前视频 (MP4)」
+- 在视频**链接**上右键 →「用 ShibaDown 下载这个视频 (MP4)」（Instagram 信息流可在帖子时间戳上右键）
+- 在视频**页面**上右键 →「用 ShibaDown 下载当前视频 (MP4)」
 
 ### 保存位置
 
-默认保存到 **`下载/ClipGo`**（`~/Downloads/ClipGo`），文件名为 `视频标题 [视频ID].mp4`，可在设置中更改。
+默认保存到 **`下载/ShibaDown`**（`~/Downloads/ShibaDown`），文件名为 `视频标题 [视频ID].mp4`，可在设置中更改。
 
 ---
 
@@ -209,11 +209,11 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 ## 设置
 
-点开 ClipGo 弹窗，展开底部的 **设置**：
+点开 ShibaDown 弹窗，展开底部的 **设置**：
 
 | 设置 | 说明 | 默认 |
 |---|---|---|
-| 保存位置 | 点「更改」弹出系统文件夹选择框 | `下载/ClipGo` |
+| 保存位置 | 点「更改」弹出系统文件夹选择框 | `下载/ShibaDown` |
 | 页面上的快速下载按钮 | 在缩略图和播放器上显示「MP4」按钮 | 开 |
 | YouTube 使用登录状态 | 用于年龄限制、会员视频，或遇到「确认你不是机器人」时 | 关 |
 | 下载完成时通知 | 完成后弹出系统通知，点击可定位文件 | 开 |
@@ -238,9 +238,9 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 ## 常见问题
 
 <details>
-<summary><b>显示「未连接助手」/「未检测到 ClipGo 本地助手」</b></summary>
+<summary><b>显示「未连接助手」/「未检测到 ShibaDown 本地助手」</b></summary>
 
-没有安装助手，或安装后没有重新加载扩展。重新运行安装程序，然后在扩展管理页点 ClipGo 的刷新按钮。
+没有安装助手，或安装后没有重新加载扩展。重新运行安装程序，然后在扩展管理页点 ShibaDown 的刷新按钮。
 </details>
 
 <details>
@@ -252,13 +252,13 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 <details>
 <summary><b>提示需要登录（Instagram / 哔哩哔哩 / X / 小红书 / TikTok / 抖音）</b></summary>
 
-先在**同一个浏览器**里登录对应网站，确认账号能正常播放该视频后重试。ClipGo 会把登录 cookie 写进临时文件交给助手，下载结束后立即删除。小红书请重新复制完整分享链接；请求过于频繁（如哔哩哔哩 412 / 429）时请稍后再试。
+先在**同一个浏览器**里登录对应网站，确认账号能正常播放该视频后重试。ShibaDown 会把登录 cookie 写进临时文件交给助手，下载结束后立即删除。小红书请重新复制完整分享链接；请求过于频繁（如哔哩哔哩 412 / 429）时请稍后再试。
 </details>
 
 <details>
 <summary><b>腾讯视频提示没有权限或视频受到加密保护</b></summary>
 
-确认当前账号能播放该视频。ClipGo 会检查返回的视频是否只是试看片段，检测到时会报错而不是保存不完整的视频。DRM 和未知加密方式不在支持范围内，登录也不保证所有会员视频都能下载。
+确认当前账号能播放该视频。ShibaDown 会检查返回的视频是否只是试看片段，检测到时会报错而不是保存不完整的视频。DRM 和未知加密方式不在支持范围内，登录也不保证所有会员视频都能下载。
 </details>
 
 <details>
@@ -294,24 +294,24 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 查看助手日志 `host.log`：
 
-- Windows：`%LOCALAPPDATA%\ClipGo\host.log`
-- macOS：`~/Library/Application Support/ClipGo/host.log`
+- Windows：`%LOCALAPPDATA%\ShibaDown\host.log`
+- macOS：`~/Library/Application Support/ShibaDown/host.log`
 </details>
 
 ---
 
 ## 更新与卸载
 
-**更新**：下载新版安装包运行，或 `git pull` 后重新运行安装脚本（会同时更新 yt-dlp），然后在扩展管理页刷新 ClipGo，并刷新已打开的视频页面。更新前请结束下载并关闭浏览器。
+**更新**：下载新版安装包运行，或 `git pull` 后重新运行安装脚本（会同时更新 yt-dlp），然后在扩展管理页刷新 ShibaDown，并刷新已打开的视频页面。更新前请结束下载并关闭浏览器。
 
 **只更新 yt-dlp**：在扩展设置中点「更新 yt-dlp」。
 
 **卸载**：
 
-- Windows 安装包：在「设置 → 应用 → 已安装的应用」中卸载 ClipGo
+- Windows 安装包：在「设置 → 应用 → 已安装的应用」中卸载 ShibaDown
 - Windows 源码安装：双击 `host\uninstall-windows.bat`
 - macOS：`bash host/uninstall-mac.sh`
-- 最后在扩展管理页移除 ClipGo
+- 最后在扩展管理页移除 ShibaDown
 
 卸载不会删除已下载的视频。
 
@@ -332,7 +332,7 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 ## 项目结构
 
 ```
-ClipGo/
+ShibaDown/
 ├── extension/          浏览器扩展（Manifest V3，Edge / Chrome 通用）
 │   ├── manifest.json   扩展配置（含固定 ID 用的 key）
 │   ├── background.js   后台：任务管理、与助手通信、右键菜单、通知
@@ -341,7 +341,7 @@ ClipGo/
 │   ├── douyin-*.js     抖音视频信息解析
 │   ├── popup.*         工具栏弹窗
 │   └── _locales/       五种界面语言
-├── host/               本地助手（clipgo_host.py）与安装 / 卸载脚本
+├── host/               本地助手（shibadown_host.py）与安装 / 卸载脚本
 ├── i18n/               界面文案源文件
 ├── packaging/          Windows / macOS / 视频号安装包构建脚本
 ├── store/              商店上架材料与截图预览
@@ -366,4 +366,4 @@ node --test tests/*.test.js
 - [FFmpeg](https://ffmpeg.org/)：音视频合并（Windows 版来自 [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds)，macOS 版来自 [martin-riedl.de](https://ffmpeg.martin-riedl.de/)）
 - [Deno](https://deno.com/)：yt-dlp 处理 YouTube 时需要的 JavaScript 运行时
 
-第三方许可证见 [`packaging/windows/THIRD-PARTY-NOTICES.txt`](packaging/windows/THIRD-PARTY-NOTICES.txt)。隐私政策：[wonvy.github.io/ClipGo/privacy-policy.html](https://wonvy.github.io/ClipGo/privacy-policy.html)。
+第三方许可证见 [`packaging/windows/THIRD-PARTY-NOTICES.txt`](packaging/windows/THIRD-PARTY-NOTICES.txt)。隐私政策：[wonvy.github.io/ShibaDown/privacy-policy.html](https://wonvy.github.io/ShibaDown/privacy-policy.html)。

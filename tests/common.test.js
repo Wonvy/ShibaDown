@@ -6,17 +6,17 @@ const vm = require("node:vm");
 
 const context = vm.createContext({ URL });
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../extension/common.js"), "utf8"), context);
-const { CLIPGO } = context;
+const { SHIBADOWN } = context;
 const BV = "BV1xx411c7mD";
 const BILI = "https://www.bilibili.com/video/" + BV;
 const STATUS = "1234567890123456789";
 
 function video(raw, site, url) {
-  assert.deepEqual({ ...CLIPGO.detect(raw) }, { site, isVideo: true, url }, raw);
+  assert.deepEqual({ ...SHIBADOWN.detect(raw) }, { site, isVideo: true, url }, raw);
 }
 
 function notVideo(raw, site) {
-  assert.deepEqual({ ...CLIPGO.detect(raw) }, { site, isVideo: false }, raw);
+  assert.deepEqual({ ...SHIBADOWN.detect(raw) }, { site, isVideo: false }, raw);
 }
 
 test("Bilibili BV, av and mobile links become canonical video links", () => {
@@ -37,7 +37,7 @@ test("Bilibili preserves selected parts but deduplicates first-part URLs", () =>
   for (const query of ["?p=2", "?p=0002&spm_id_from=feed", "?t=12&p=2#reply"]) {
     video(BILI + query, "bilibili", BILI + "?p=2");
   }
-  assert.notEqual(CLIPGO.detect(BILI + "?p=2").url, CLIPGO.detect(BILI + "?p=3").url);
+  assert.notEqual(SHIBADOWN.detect(BILI + "?p=2").url, SHIBADOWN.detect(BILI + "?p=3").url);
 });
 
 test("Bilibili malformed part numbers cannot silently select a different part", () => {
@@ -97,7 +97,7 @@ test("X attachment indices survive normalization and stay distinct from the whol
       post + "/" + media + "/2");
     video("https://x.com/i/web/status/" + STATUS + "/" + media + "/3", "twitter",
       "https://x.com/i/web/status/" + STATUS + "/" + media + "/3");
-    assert.notEqual(CLIPGO.detect(post + "/" + media + "/2").url, CLIPGO.detect(post).url);
+    assert.notEqual(SHIBADOWN.detect(post + "/" + media + "/2").url, SHIBADOWN.detect(post).url);
   }
 });
 
@@ -126,7 +126,7 @@ test("Lookalike hosts and non-web protocols are not accepted", () => {
     "ftp://www.bilibili.com/video/" + BV,
     "javascript:alert(1)", "file:///video/" + BV, "data:text/plain,https://x.com/example/status/123",
     "not a URL", "", null, undefined,
-  ]) assert.equal(CLIPGO.detect(raw), null, String(raw));
+  ]) assert.equal(SHIBADOWN.detect(raw), null, String(raw));
 });
 
 test("YouTube watch, Shorts, mobile and short links keep existing behavior", () => {
@@ -159,15 +159,15 @@ test("Instagram posts, Reels and stories keep existing behavior", () => {
 });
 
 test("Platform labels include all supported download sources", () => {
-  assert.equal(CLIPGO.siteName("bilibili"), "哔哩哔哩");
-  assert.equal(CLIPGO.siteName("twitter"), "X");
-  assert.equal(CLIPGO.siteName("youtube"), "YouTube");
-  assert.equal(CLIPGO.siteName("instagram"), "Instagram");
-  assert.equal(CLIPGO.siteName("xiaohongshu"), "小红书");
-  assert.equal(CLIPGO.siteName("tiktok"), "TikTok");
-  assert.equal(CLIPGO.siteName("douyin"), "抖音");
-  assert.equal(CLIPGO.siteName("tencent"), "腾讯视频");
-  assert.equal(CLIPGO.siteName("unknown"), "");
+  assert.equal(SHIBADOWN.siteName("bilibili"), "哔哩哔哩");
+  assert.equal(SHIBADOWN.siteName("twitter"), "X");
+  assert.equal(SHIBADOWN.siteName("youtube"), "YouTube");
+  assert.equal(SHIBADOWN.siteName("instagram"), "Instagram");
+  assert.equal(SHIBADOWN.siteName("xiaohongshu"), "小红书");
+  assert.equal(SHIBADOWN.siteName("tiktok"), "TikTok");
+  assert.equal(SHIBADOWN.siteName("douyin"), "抖音");
+  assert.equal(SHIBADOWN.siteName("tencent"), "腾讯视频");
+  assert.equal(SHIBADOWN.siteName("unknown"), "");
 });
 
 test("Xiaohongshu notes retain access tokens and their original route", () => {
@@ -270,8 +270,8 @@ test("Tencent series, home and malformed paths do not trigger bulk downloads", (
     "/x/page/", "/x/page/q326831cny0.html/extra", "/x/page/q326831cny0.php", "/x/cover/cid/vid/extra"]) {
     notVideo("https://v.qq.com" + route, "tencent");
   }
-  assert.equal(CLIPGO.detect("https://qq.com/x/page/q326831cny0.html"), null);
-  assert.equal(CLIPGO.detect("https://news.qq.com/x/page/q326831cny0.html"), null);
+  assert.equal(SHIBADOWN.detect("https://qq.com/x/page/q326831cny0.html"), null);
+  assert.equal(SHIBADOWN.detect("https://news.qq.com/x/page/q326831cny0.html"), null);
 });
 
 test("Copied share text accepts one URL without losing access tokens", () => {
@@ -283,8 +283,8 @@ test("Copied share text accepts one URL without losing access tokens", () => {
   video("https://v.douyin.com/AbCd123/ 复制后打开抖音", "douyin", "https://v.douyin.com/AbCd123");
   video("Watch this: https://www.tiktok.com/@creator/video/6748451240264420610.", "tiktok",
     "https://www.tiktok.com/@creator/video/6748451240264420610");
-  assert.equal(CLIPGO.detect("视频 https://v.douyin.com/AbCd123/ 另一个 https://xhslink.com/a/EfGh456"), null);
-  assert.equal(CLIPGO.detect("https://v.douyin.com/AbCd123/ https://xhslink.com/a/EfGh456"), null);
+  assert.equal(SHIBADOWN.detect("视频 https://v.douyin.com/AbCd123/ 另一个 https://xhslink.com/a/EfGh456"), null);
+  assert.equal(SHIBADOWN.detect("https://v.douyin.com/AbCd123/ https://xhslink.com/a/EfGh456"), null);
 });
 
 test("New sites reject lookalike hosts and unrelated subdomains", () => {
@@ -299,7 +299,7 @@ test("New sites reject lookalike hosts and unrelated subdomains", () => {
     "https://live.douyin.com/123",
     "https://v.qq.com.evil.example/x/page/q326831cny0.html",
     "https://v.qq.com@evil.example/x/page/q326831cny0.html",
-  ]) assert.equal(CLIPGO.detect(raw), null, raw);
+  ]) assert.equal(SHIBADOWN.detect(raw), null, raw);
 });
 
 test("Manifest enables new sites without requesting all QQ domains", () => {
@@ -316,36 +316,36 @@ test("Manifest enables new sites without requesting all QQ domains", () => {
 });
 
 test("Readable titles retain Chinese and emoji while rejecting replacement characters", () => {
-  assert.equal(CLIPGO.readableTitle("  香妃蛋糕也太香了吧🔥  "), "香妃蛋糕也太香了吧🔥");
-  assert.equal(CLIPGO.readableTitle("旅行 · 第 1 P 🏞️"), "旅行 · 第 1 P 🏞️");
-  assert.equal(CLIPGO.readableTitle("破损\uFFFD标题"), "");
-  assert.equal(CLIPGO.readableTitle("  "), "");
-  assert.equal(CLIPGO.readableTitle(null), "");
-  assert.equal(CLIPGO.readableTitle(undefined), "");
-  assert.equal(CLIPGO.readableTitle({ title: "对象不是标题" }), "");
+  assert.equal(SHIBADOWN.readableTitle("  香妃蛋糕也太香了吧🔥  "), "香妃蛋糕也太香了吧🔥");
+  assert.equal(SHIBADOWN.readableTitle("旅行 · 第 1 P 🏞️"), "旅行 · 第 1 P 🏞️");
+  assert.equal(SHIBADOWN.readableTitle("破损\uFFFD标题"), "");
+  assert.equal(SHIBADOWN.readableTitle("  "), "");
+  assert.equal(SHIBADOWN.readableTitle(null), "");
+  assert.equal(SHIBADOWN.readableTitle(undefined), "");
+  assert.equal(SHIBADOWN.readableTitle({ title: "对象不是标题" }), "");
 });
 
 test("File titles strip Windows or Unix directories, final extensions and download IDs", () => {
-  assert.equal(CLIPGO.titleFromFiles(["C:\\Users\\名字\\Downloads\\ClipGo\\旅行 🏞️ [BV1xx411c7mD].mp4"]), "旅行 🏞️");
-  assert.equal(CLIPGO.titleFromFiles(["/Users/name/Downloads/演示 [123456789].mkv"]), "演示");
-  assert.equal(CLIPGO.titleFromFiles(["C:/Downloads/第一章.v2 [id_1].mp4"]), "第一章.v2");
-  assert.equal(CLIPGO.titleFromFiles(["/tmp/普通标题.mp4"]), "普通标题");
-  assert.equal(CLIPGO.titleFromFiles(["/tmp/带 [括号] 的标题 [id].mp4"]), "带 [括号] 的标题");
+  assert.equal(SHIBADOWN.titleFromFiles(["C:\\Users\\名字\\Downloads\\ShibaDown\\旅行 🏞️ [BV1xx411c7mD].mp4"]), "旅行 🏞️");
+  assert.equal(SHIBADOWN.titleFromFiles(["/Users/name/Downloads/演示 [123456789].mkv"]), "演示");
+  assert.equal(SHIBADOWN.titleFromFiles(["C:/Downloads/第一章.v2 [id_1].mp4"]), "第一章.v2");
+  assert.equal(SHIBADOWN.titleFromFiles(["/tmp/普通标题.mp4"]), "普通标题");
+  assert.equal(SHIBADOWN.titleFromFiles(["/tmp/带 [括号] 的标题 [id].mp4"]), "带 [括号] 的标题");
 });
 
 test("File title recovery skips broken filenames and never exposes a raw path", () => {
-  assert.equal(CLIPGO.titleFromFiles(["C:\\Downloads\\破损\uFFFD [id].mp4", "/tmp/完整标题 ✅ [id2].mp4"]), "完整标题 ✅");
-  assert.equal(CLIPGO.titleFromFiles(["C:\\目录\uFFFD\\完整标题 [id].mp4"]), "完整标题");
-  assert.equal(CLIPGO.titleFromFiles([null, "", "C:\\Downloads\\", "/tmp/\uFFFD.mp4"]), "");
-  assert.equal(CLIPGO.titleFromFiles(null), "");
-  assert.equal(CLIPGO.titleFromFiles("C:\\Downloads\\标题.mp4"), "");
+  assert.equal(SHIBADOWN.titleFromFiles(["C:\\Downloads\\破损\uFFFD [id].mp4", "/tmp/完整标题 ✅ [id2].mp4"]), "完整标题 ✅");
+  assert.equal(SHIBADOWN.titleFromFiles(["C:\\目录\uFFFD\\完整标题 [id].mp4"]), "完整标题");
+  assert.equal(SHIBADOWN.titleFromFiles([null, "", "C:\\Downloads\\", "/tmp/\uFFFD.mp4"]), "");
+  assert.equal(SHIBADOWN.titleFromFiles(null), "");
+  assert.equal(SHIBADOWN.titleFromFiles("C:\\Downloads\\标题.mp4"), "");
 });
 
 test("Task titles prefer readable metadata, then filenames, then the source URL", () => {
   const url = "https://www.bilibili.com/video/BV1xx411c7mD";
-  assert.equal(CLIPGO.taskTitle({ title: "  原始标题 🎬  ", files: ["/tmp/文件标题 [id].mp4"], url }), "原始标题 🎬");
-  assert.equal(CLIPGO.taskTitle({ title: "\uFFFD\uFFFD\uFFFD", files: ["C:\\Downloads\\正常中文 [id].mp4"], url }), "正常中文");
-  assert.equal(CLIPGO.taskTitle({ title: "\uFFFD", files: ["C:\\Downloads\\\uFFFD [id].mp4"], url }), url);
-  assert.equal(CLIPGO.taskTitle({ title: "", files: [], url }), url);
-  assert.equal(CLIPGO.taskTitle(null), "");
+  assert.equal(SHIBADOWN.taskTitle({ title: "  原始标题 🎬  ", files: ["/tmp/文件标题 [id].mp4"], url }), "原始标题 🎬");
+  assert.equal(SHIBADOWN.taskTitle({ title: "\uFFFD\uFFFD\uFFFD", files: ["C:\\Downloads\\正常中文 [id].mp4"], url }), "正常中文");
+  assert.equal(SHIBADOWN.taskTitle({ title: "\uFFFD", files: ["C:\\Downloads\\\uFFFD [id].mp4"], url }), url);
+  assert.equal(SHIBADOWN.taskTitle({ title: "", files: [], url }), url);
+  assert.equal(SHIBADOWN.taskTitle(null), "");
 });

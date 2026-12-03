@@ -47,17 +47,17 @@ def prepare(version, target):
         encoding='utf-8')
     from PIL import Image
     with Image.open(ROOT/'extension/icons/icon128.png') as source:
-        source.convert('RGBA').save(target/'ClipGoChannels.ico',sizes=[(16,16),(32,32),(48,48),(128,128)])
+        source.convert('RGBA').save(target/'ShibaDownChannels.ico',sizes=[(16,16),(32,32),(48,48),(128,128)])
     resource = """VSVersionInfo(
  ffi=FixedFileInfo(filevers=VERSION_TUPLE,prodvers=VERSION_TUPLE,mask=0x3f,flags=0x0,OS=0x40004,fileType=0x1,subtype=0x0,date=(0,0)),
  kids=[StringFileInfo([StringTable('080404B0',[
-  StringStruct('CompanyName','ClipGo'),
-  StringStruct('FileDescription','ClipGo 视频号'),
+  StringStruct('CompanyName','ShibaDown'),
+  StringStruct('FileDescription','ShibaDown 视频号'),
   StringStruct('FileVersion','VERSION_TEXT'),
-  StringStruct('InternalName','ClipGoChannels'),
-  StringStruct('LegalCopyright','ClipGo contributors'),
-  StringStruct('OriginalFilename','ClipGoChannels.exe'),
-  StringStruct('ProductName','ClipGo 视频号'),
+  StringStruct('InternalName','ShibaDownChannels'),
+  StringStruct('LegalCopyright','ShibaDown contributors'),
+  StringStruct('OriginalFilename','ShibaDownChannels.exe'),
+  StringStruct('ProductName','ShibaDown 视频号'),
   StringStruct('ProductVersion','VERSION_TEXT')])]),
   VarFileInfo([VarStruct('Translation',[2052,1200])])])
 """
@@ -114,7 +114,7 @@ def collect_notices(version, payload):
     shutil.copy2(ROOT/'tools/wechat_channels/SHARE-README.txt',payload/'使用说明.txt')
     commit = subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     dirty = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
-    manifest = {'product':'ClipGoChannels','version':version,'architecture':'x64',
+    manifest = {'product':'ShibaDownChannels','version':version,'architecture':'x64',
                 'python':sys.version.split()[0],'source_commit':commit,'source_dirty':dirty,
                 'dependencies':{name:metadata.version(name) for name in RUNTIME_PACKAGES}}
     (payload/'release.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

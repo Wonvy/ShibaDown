@@ -1,7 +1,7 @@
 // Shared by background.js (importScripts) and popup.js.
-/* exported CLIPGO */
-var CLIPGO = {
-  HOST: "com.clipgo.host",
+/* exported SHIBADOWN */
+var SHIBADOWN = {
+  HOST: "com.shibadown.host",
 
   t(key, fallback, substitutions = []) {
     const values = (Array.isArray(substitutions) ? substitutions : [substitutions]).map((value) => String(value ?? ""));
@@ -70,7 +70,7 @@ var CLIPGO = {
       "common_host_supported_sites": "仅支持 YouTube / Instagram / 哔哩哔哩 / X / 小红书 / TikTok / 抖音 / 腾讯视频链接",
       "common_host_unknown_action": "未知操作: $1",
       "bg_interrupted": "任务被中断（浏览器或扩展重启），请重试",
-      "bg_host_not_found": "未检测到 ClipGo 本地助手，请先运行安装脚本",
+      "bg_host_not_found": "未检测到 ShibaDown 本地助手，请先运行安装脚本",
       "bg_host_forbidden": "本地助手拒绝了此扩展（扩展 ID 不匹配），请重新运行安装脚本",
       "bg_host_start_failed": "本地助手启动失败，请重新运行安装脚本",
       "bg_host_disconnected": "与本地助手的连接已断开",
@@ -98,7 +98,7 @@ var CLIPGO = {
       "bg_host_timeout": "本地助手无响应",
       "bg_host_empty_response": "本地助手没有返回数据",
       "bg_stage_downloading": "下载中",
-      "bg_download_complete": "ClipGo 下载完成",
+      "bg_download_complete": "ShibaDown 下载完成",
       "bg_supported_sites": "支持 YouTube、Instagram、B站、X、小红书、TikTok、抖音和腾讯视频链接",
       "bg_not_video_page": "这不是视频页面，请打开具体视频或粘贴视频链接",
       "bg_already_downloading": "这个视频正在下载中",
@@ -107,9 +107,9 @@ var CLIPGO = {
       "bg_stage_page_video": "读取网页视频…",
       "bg_unknown_command": "未知操作",
       "bg_unexpected_error": "发生错误：$1",
-      "bg_menu_link": "用 ClipGo 下载这个视频 (MP4)",
-      "bg_menu_page": "用 ClipGo 下载当前视频 (MP4)",
-      "bg_download_failed": "ClipGo 无法下载"
+      "bg_menu_link": "用 ShibaDown 下载这个视频 (MP4)",
+      "bg_menu_page": "用 ShibaDown 下载当前视频 (MP4)",
+      "bg_download_failed": "ShibaDown 无法下载"
   },
 
   DEFAULT_SETTINGS: { quality: "1080", ytCookies: false, notify: true, quickButton: true },

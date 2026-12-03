@@ -1,4 +1,4 @@
-ClipGo Windows installer
+ShibaDown Windows installer
 
 Build prerequisites
 - Windows x64, PowerShell 5.1+, Node.js and NSIS.

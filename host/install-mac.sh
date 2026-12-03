@@ -1,12 +1,12 @@
 #!/bin/bash
-# ClipGo 本地助手安装脚本 (macOS)
+# ShibaDown 本地助手安装脚本 (macOS)
 # 用法: bash install-mac.sh          安装 / 更新
 #       bash install-mac.sh --force  强制重新下载 ffmpeg 和 deno
 set -euo pipefail
 
 EXT_ID="mnhnajpalaecohikjibocdeamfmnpena"
-HOST_NAME="com.clipgo.host"
-APP_DIR="$HOME/Library/Application Support/ClipGo"
+HOST_NAME="com.shibadown.host"
+APP_DIR="$HOME/Library/Application Support/ShibaDown"
 BIN="$APP_DIR/bin"
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 FORCE="${1:-}"
@@ -28,11 +28,11 @@ mkdir -p "$BIN"
 
 fetch() { echo "↓ $2"; curl -fL --retry 3 --progress-bar -o "$1" "$2"; }
 
-echo "==> 安装 ClipGo 助手到: $APP_DIR"
-cp "$SRC_DIR/clipgo_host.py" "$APP_DIR/clipgo_host.py"
+echo "==> 安装 ShibaDown 助手到: $APP_DIR"
+cp "$SRC_DIR/shibadown_host.py" "$APP_DIR/shibadown_host.py"
 mkdir -p "$APP_DIR/plugins"
 cp -R "$SRC_DIR/plugins/." "$APP_DIR/plugins/"
-chmod +x "$APP_DIR/clipgo_host.py"
+chmod +x "$APP_DIR/shibadown_host.py"
 
 echo "==> yt-dlp（每次安装都会更新到最新版）"
 # 用解压版（onedir）而不是单文件版：单文件版每次运行都会把 Python.framework
@@ -65,7 +65,7 @@ chmod +x "$BIN"/ffmpeg "$BIN"/ffprobe "$BIN"/deno "$BIN"/yt-dlp-mac/yt-dlp_macos
 xattr -dr com.apple.quarantine "$APP_DIR" 2>/dev/null || true
 
 echo "==> 注册 Native Messaging"
-MANIFEST_JSON=$(/usr/bin/python3 - "$SRC_DIR/browser-stores.json" "$APP_DIR/clipgo_host.py" "$EXT_ID" "$HOST_NAME" <<'PY'
+MANIFEST_JSON=$(/usr/bin/python3 - "$SRC_DIR/browser-stores.json" "$APP_DIR/shibadown_host.py" "$EXT_ID" "$HOST_NAME" <<'PY'
 import json, pathlib, re, sys
 source, host_path, unpacked_id, host_name = sys.argv[1:]
 ids = [unpacked_id]
@@ -78,7 +78,7 @@ if pathlib.Path(source).is_file():
                 raise SystemExit('Invalid extension ID: ' + store)
             ids.append(value)
 print(json.dumps({
-    'name': host_name, 'description': 'ClipGo download helper',
+    'name': host_name, 'description': 'ShibaDown download helper',
     'path': host_path, 'type': 'stdio',
     'allowed_origins': ['chrome-extension://' + value + '/' for value in dict.fromkeys(ids)],
 }, ensure_ascii=True))
@@ -104,4 +104,4 @@ echo "   yt-dlp $("$BIN/yt-dlp-mac/yt-dlp_macos" --version)"
 echo "   $("$BIN/ffmpeg" -version | head -1)"
 echo "   $("$BIN/deno" --version | head -1)"
 echo
-echo "✅ 安装完成。在浏览器扩展页面重新加载 ClipGo 后即可使用。"
+echo "✅ 安装完成。在浏览器扩展页面重新加载 ShibaDown 后即可使用。"

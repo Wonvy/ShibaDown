@@ -2,7 +2,7 @@
 
 This module is pure: it has no networking, process access or certificate side
 effects. The matching names are WeChat's public page resource/property names;
-the implementation and injected UI are local to ClipGo.
+the implementation and injected UI are local to ShibaDown.
 """
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ import re
 from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 _IDENT = r'[A-Za-z_$][\w$]*'
-_BASE = re.compile(r'/__clipgo/[A-Za-z0-9_-]{24,128}\Z')
+_BASE = re.compile(r'/__shibadown/[A-Za-z0-9_-]{24,128}\Z')
 _HEAD = re.compile(r'<head\b[^>]*>', re.IGNORECASE)
 _SCRIPT = re.compile(r'(<script\b[^>]*\bsrc\s*=\s*)([\"\'])([^\"\']+)(\2)', re.IGNORECASE)
 _PRELOAD = re.compile(r'(<link\b[^>]*\bhref\s*=\s*)([\"\'])([^\"\']+)(\2)', re.IGNORECASE)
 _NONCE = re.compile(r'<script\b[^>]*\bnonce\s*=\s*([\"\'])([^\"\']+)\1', re.IGNORECASE)
-_MARKER = 'data-clipgo-page-entry'
+_MARKER = 'data-shibadown-page-entry'
 _METHOD = re.compile(r'\basync\s+finderGetCommentDetail\s*\([^{};]*\)\s*\{')
 _PROPERTY = re.compile(r'(?<=[{,])\s*(flowTab|localFlowTab|goToNextFlowFeed|goToPrevFlowFeed|loadLocalPlaylist)\s*:\s*(' + _IDENT + r')(?=\s*[,}])')
 
@@ -37,9 +37,9 @@ def _tag_url(value: str, tag: str) -> str:
         return value
     if not parsed.path.endswith('.js') or parsed.fragment:
         return value
-    if '_clipgo' in parse_qs(parsed.query):
+    if '_shibadown' in parse_qs(parsed.query):
         return value
-    query = parsed.query + ('&' if parsed.query else '') + urlencode({'_clipgo': tag})
+    query = parsed.query + ('&' if parsed.query else '') + urlencode({'_shibadown': tag})
     return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, query, ''))
 
 
@@ -59,8 +59,8 @@ def rewrite_html(text: str, config: dict) -> str | None:
     tag = hashlib.sha256(base.encode('ascii')).hexdigest()[:12]
     nonce_match = _NONCE.search(text)
     nonce = f' nonce="{html.escape(html.unescape(nonce_match[2]), quote=True)}"' if nonce_match else ''
-    entry = (f'<script {_MARKER}="1" data-clipgo-base="{base}"'
-             f' data-clipgo-version="1" charset="utf-8" src="{base}/embed.js"{nonce}></script>')
+    entry = (f'<script {_MARKER}="1" data-shibadown-base="{base}"'
+             f' data-shibadown-version="1" charset="utf-8" src="{base}/embed.js"{nonce}></script>')
     def rewrite_src(match):
         old = html.unescape(match[3])
         new = _tag_url(old, tag)
@@ -196,7 +196,7 @@ def _property_groups(mask: str):
 def rewrite_script(text: str, url: str = '') -> str | None:
     """Hook explicit selected-feed state without replacing networking methods.
 
-    Every helper is guarded so a cached module also runs without the ClipGo
+    Every helper is guarded so a cached module also runs without the ShibaDown
     bootstrap. Original functions retain their receiver, arguments, result and
     rejection behavior; the page helper observes completion separately.
     """
@@ -208,7 +208,7 @@ def rewrite_script(text: str, url: str = '') -> str | None:
         return None
     if url and (parsed.scheme != 'https' or parsed.hostname != 'res.wx.qq.com'):
         return None
-    if '/*clipgo-page-hooks-v1*/' in text:
+    if '/*shibadown-page-hooks-v1*/' in text:
         return None
     mask = _mask_literals(text)
     changes = []
@@ -218,13 +218,13 @@ def rewrite_script(text: str, url: str = '') -> str | None:
             name, identifier = match[1], match[2]
             start, end = match.span(2)
             if name in ('flowTab', 'localFlowTab'):
-                expression = f'globalThis.__clipgoPage.track({identifier},{json.dumps(name)})'
+                expression = f'globalThis.__shibadownPage.track({identifier},{json.dumps(name)})'
             else:
                 reference = references.get('localFlowTab' if name == 'loadLocalPlaylist' else 'flowTab')
                 if not reference:
                     continue
-                expression = f'globalThis.__clipgoPage.wrap({identifier},()=>{reference},{json.dumps(name)})'
-            changes.append((start, end, f'(globalThis.__clipgoPage?{expression}:{identifier})'))
+                expression = f'globalThis.__shibadownPage.wrap({identifier},()=>{reference},{json.dumps(name)})'
+            changes.append((start, end, f'(globalThis.__shibadownPage?{expression}:{identifier})'))
 
     # A detail response is a single selected object, unlike recommendation /
     # prefetch lists. Do not treat the newest observed list item as the current
@@ -235,17 +235,17 @@ def rewrite_script(text: str, url: str = '') -> str | None:
         if ending is None:
             continue
         body = text[opening + 1:ending]
-        if '__clipgoResult' in body or any(start >= opening and start < ending for start, _, _ in changes):
+        if '__shibadownResult' in body or any(start >= opening and start < ending for start, _, _ in changes):
             continue
-        replacement = ('const __clipgoResult=await(async()=>{' + body + '})();'
-                       'try{globalThis.__clipgoPage&&globalThis.__clipgoPage.detail(__clipgoResult)}catch{};'
-                       'return __clipgoResult;')
+        replacement = ('const __shibadownResult=await(async()=>{' + body + '})();'
+                       'try{globalThis.__shibadownPage&&globalThis.__shibadownPage.detail(__shibadownResult)}catch{};'
+                       'return __shibadownResult;')
         changes.append((opening + 1, ending, replacement))
 
     result = text
     for start, end, value in sorted(changes, reverse=True):
         result = result[:start] + value + result[end:]
-    tags = parse_qs(parsed.query).get('_clipgo', [])
+    tags = parse_qs(parsed.query).get('_shibadown', [])
     tag = tags[0] if tags else ''
     if re.fullmatch(r'[a-f0-9]{12}', tag):
         # Import specifiers and Vite dependency tables are resource URLs only.
@@ -256,4 +256,4 @@ def rewrite_script(text: str, url: str = '') -> str | None:
         result = pattern.sub(lambda m: m[1] + _tag_url(m[2], tag) + m[3], result)
     if result == text:
         return None
-    return ('/*clipgo-page-hooks-v1*/' if changes else '') + result
+    return ('/*shibadown-page-hooks-v1*/' if changes else '') + result

@@ -16,7 +16,7 @@ if (-not (Test-Path -LiteralPath $pythonExe)) {
 }
 & $pythonExe -m pip install -r (Join-Path $PSScriptRoot 'requirements.txt') pyinstaller==6.16.0
 if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
-& $pythonExe -m PyInstaller --noconfirm --windowed --onedir --name ClipGoChannels `
+& $pythonExe -m PyInstaller --noconfirm --windowed --onedir --name ShibaDownChannels `
     --distpath (Join-Path $repoRoot 'dist') --workpath (Join-Path $repoRoot 'build\wechat-package') `
     --specpath (Join-Path $repoRoot 'build') --paths (Join-Path $repoRoot 'tools') `
     --collect-all mitmproxy --collect-all mitmproxy_rs --collect-all mitmproxy_windows --collect-all pydivert `
@@ -26,7 +26,7 @@ if ($LASTEXITCODE) { throw 'Dependency installation failed.' }
     --add-data "$PSScriptRoot\capture.py;." --add-data "$webAssets;web_assets" `
     --add-data "$pageAssets;page_assets" (Join-Path $PSScriptRoot 'run.py')
 if ($LASTEXITCODE) { throw 'Packaging failed.' }
-$dest = Join-Path $repoRoot 'dist\ClipGoChannels'
+$dest = Join-Path $repoRoot 'dist\ShibaDownChannels'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination (Join-Path $dest '使用说明.md')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'THIRD-PARTY-NOTICES.txt') -Destination $dest
 # Preserve the bundled packages' license texts for this local development build.
@@ -41,4 +41,4 @@ Get-ChildItem (Join-Path $envRoot 'Lib\site-packages') -Directory -Filter '*.dis
         Copy-Item -LiteralPath $file.FullName -Destination $target
     }
 }
-Write-Host "Built: $dest\ClipGoChannels.exe"
+Write-Host "Built: $dest\ShibaDownChannels.exe"

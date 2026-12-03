@@ -1,9 +1,9 @@
-﻿# Offline ClipGo runtime installation; compatible with Windows PowerShell 5.1.
+﻿# Offline ShibaDown runtime installation; compatible with Windows PowerShell 5.1.
 # NSIS owns shortcuts and uninstall registration. This script never downloads.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$PayloadDir,
-    [string]$AppDir = (Join-Path $env:LOCALAPPDATA 'ClipGo'),
+    [string]$AppDir = (Join-Path $env:LOCALAPPDATA 'ShibaDown'),
     [string]$LogPath = '',
     [switch]$SkipRegistration,
     [switch]$ValidateOnly
@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $ExtId = 'mnhnajpalaecohikjibocdeamfmnpena'
-$HostName = 'com.clipgo.host'
+$HostName = 'com.shibadown.host'
 $Utf8 = New-Object System.Text.UTF8Encoding $false
 $Scratch = $null
 $ActiveLog = $null
@@ -158,7 +158,7 @@ bootstrap = '''
 import importlib.util, os, sys
 sys.dont_write_bytecode = True
 script, binaries, scratch = sys.argv[1:]
-spec = importlib.util.spec_from_file_location('clipgo_install_probe', script)
+spec = importlib.util.spec_from_file_location('shibadown_install_probe', script)
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
 host.BIN_DIR = binaries
@@ -226,7 +226,7 @@ try {
     if (-not (Test-Path -LiteralPath $PayloadDir -PathType Container)) { throw '找不到离线文件包目录。' }
     Assert-SourceTree $PayloadDir
     $required = @(
-        'host\clipgo_host.py', 'host\plugins\yt_dlp_plugins\extractor\clipgo_tencent.py',
+        'host\shibadown_host.py', 'host\plugins\yt_dlp_plugins\extractor\shibadown_tencent.py',
         'extension\manifest.json', 'extension\background.js', 'extension\common.js', 'extension\content.js',
         'extension\douyin-media.js', 'extension\douyin-page.js', 'extension\popup.html', 'extension\popup.js', 'extension\popup.css',
         'extension\icons\icon16.png', 'extension\icons\icon32.png', 'extension\icons\icon48.png', 'extension\icons\icon128.png',
@@ -243,7 +243,7 @@ try {
         throw '离线文件包缺少第三方许可文件。'
     }
     $manifest = Get-Content -LiteralPath (Join-Path $PayloadDir 'extension\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    $source = Get-Content -LiteralPath (Join-Path $PayloadDir 'host\clipgo_host.py') -Raw -Encoding UTF8
+    $source = Get-Content -LiteralPath (Join-Path $PayloadDir 'host\shibadown_host.py') -Raw -Encoding UTF8
     $match = [regex]::Match($source, '(?m)^VERSION\s*=\s*["'']([^"'']+)["'']')
     if (-not $match.Success -or $manifest.version -ne $match.Groups[1].Value -or $manifest.version -notmatch '^\d+\.\d+\.\d+(?:\.\d+)?$') {
         throw '扩展与本地助手的版本不一致。'
@@ -271,16 +271,16 @@ try {
             $processPath = $null
             try { $processPath = $process.Path } catch { }
             if ($processPath -and (Is-Within ([IO.Path]::GetFullPath($processPath)) $AppDir)) {
-                throw 'ClipGo 正在下载或处理视频，请结束当前下载并关闭扩展弹窗后重试安装。'
+                throw 'ShibaDown 正在下载或处理视频，请结束当前下载并关闭扩展弹窗后重试安装。'
             }
         }
     }
-    $Scratch = Join-Path ([IO.Path]::GetTempPath()) ('clipgo-install-' + [guid]::NewGuid().ToString('N'))
+    $Scratch = Join-Path ([IO.Path]::GetTempPath()) ('shibadown-install-' + [guid]::NewGuid().ToString('N'))
     [IO.Directory]::CreateDirectory($Scratch) | Out-Null
-    Write-InstallLog "正在校验 ClipGo $Version 离线文件包…"
+    Write-InstallLog "正在校验 ShibaDown $Version 离线文件包…"
     $runtime = Join-Path $PayloadDir 'runtime'
     Test-Tools $runtime
-    Test-NativeHost (Join-Path $PayloadDir 'host\clipgo_host.py') $runtime $Version
+    Test-NativeHost (Join-Path $PayloadDir 'host\shibadown_host.py') $runtime $Version
     if ($ValidateOnly) {
         Write-InstallLog '校验通过；未安装、未写入注册表。'
         exit 0
@@ -292,26 +292,26 @@ try {
     Copy-Tree (Join-Path $PayloadDir 'host\plugins') (Join-Path $AppDir 'plugins') $true
     Copy-Tree (Join-Path $PayloadDir 'extension') (Join-Path $AppDir 'extension')
     Copy-Tree $licenses (Join-Path $AppDir 'licenses')
-    Copy-Item -LiteralPath (Join-Path $PayloadDir 'host\clipgo_host.py') -Destination (Assert-Target (Join-Path $AppDir 'clipgo_host.py')) -Force
-    Record-OwnedFile (Join-Path $AppDir 'clipgo_host.py')
-    $launcher = "@echo off`r`n`"%~dp0python\python.exe`" `"%~dp0clipgo_host.py`" %*`r`n"
-    [IO.File]::WriteAllText((Assert-Target (Join-Path $AppDir 'clipgo_host.bat')), $launcher, [Text.Encoding]::ASCII)
-    Record-OwnedFile (Join-Path $AppDir 'clipgo_host.bat')
+    Copy-Item -LiteralPath (Join-Path $PayloadDir 'host\shibadown_host.py') -Destination (Assert-Target (Join-Path $AppDir 'shibadown_host.py')) -Force
+    Record-OwnedFile (Join-Path $AppDir 'shibadown_host.py')
+    $launcher = "@echo off`r`n`"%~dp0python\python.exe`" `"%~dp0shibadown_host.py`" %*`r`n"
+    [IO.File]::WriteAllText((Assert-Target (Join-Path $AppDir 'shibadown_host.bat')), $launcher, [Text.Encoding]::ASCII)
+    Record-OwnedFile (Join-Path $AppDir 'shibadown_host.bat')
     $welcome = Get-Content -LiteralPath (Join-Path $PayloadDir 'welcome.html') -Raw -Encoding UTF8
     $welcome = $welcome.Replace('{{EXTENSION_PATH}}', [Net.WebUtility]::HtmlEncode((Join-Path $AppDir 'extension')))
     $welcome = $welcome.Replace('{{APP_DIR}}', [Net.WebUtility]::HtmlEncode($AppDir)).Replace('{{VERSION}}', [Net.WebUtility]::HtmlEncode($Version))
     [IO.File]::WriteAllText((Assert-Target (Join-Path $AppDir 'welcome.html')), $welcome, $Utf8)
     Record-OwnedFile (Join-Path $AppDir 'welcome.html')
     $nativeManifest = [ordered]@{
-        name = $HostName; description = 'ClipGo download helper'
-        path = (Join-Path $AppDir 'clipgo_host.bat'); type = 'stdio'
+        name = $HostName; description = 'ShibaDown download helper'
+        path = (Join-Path $AppDir 'shibadown_host.bat'); type = 'stdio'
         allowed_origins = @($allowedIds | Select-Object -Unique | ForEach-Object { "chrome-extension://$_/" })
     }
     $manifestPath = Assert-Target (Join-Path $AppDir "$HostName.json")
     [IO.File]::WriteAllText($manifestPath, ($nativeManifest | ConvertTo-Json -Depth 4), $Utf8)
     Record-OwnedFile $manifestPath
     Test-Tools $AppDir
-    Test-NativeHost (Join-Path $AppDir 'clipgo_host.py') $AppDir $Version
+    Test-NativeHost (Join-Path $AppDir 'shibadown_host.py') $AppDir $Version
     $ownershipPath = Assert-Target (Join-Path $AppDir 'installed-files.json')
     Record-OwnedFile $ownershipPath
     [IO.File]::WriteAllText($ownershipPath, (ConvertTo-Json -InputObject @($OwnedFiles | Sort-Object)), $Utf8)
@@ -326,7 +326,7 @@ try {
         }
         Write-InstallLog '已为当前用户注册本地助手，无需管理员权限。'
     }
-    Write-InstallLog "ClipGo $Version 安装完成。"
+    Write-InstallLog "ShibaDown $Version 安装完成。"
     exit 0
 } catch {
     $message = '安装失败：' + $_.Exception.Message
@@ -337,7 +337,7 @@ try {
         # Scratch was generated here, is under TEMP, and is never the install root.
         $scratchFull = [IO.Path]::GetFullPath($Scratch)
         $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
-        if ((Is-Within $scratchFull $tempRoot) -and [IO.Path]::GetFileName($scratchFull).StartsWith('clipgo-install-')) {
+        if ((Is-Within $scratchFull $tempRoot) -and [IO.Path]::GetFileName($scratchFull).StartsWith('shibadown-install-')) {
             Remove-Item -LiteralPath $scratchFull -Recurse -Force -ErrorAction SilentlyContinue
         }
     }

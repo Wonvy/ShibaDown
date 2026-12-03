@@ -106,7 +106,7 @@ def elevated_main(arguments):
     if not is_admin() or arguments[0] != current_user_sid():
         ctypes.windll.user32.MessageBoxW(None,
             '请使用当前 Windows 账户的管理员授权打开工具，不能换用其他账户接管网络设置。',
-            'ClipGo 视频号', 0x10)
+            'ShibaDown 视频号', 0x10)
         return 2
     from .web_app import main
     main(enable_page_button=len(arguments) == 2)

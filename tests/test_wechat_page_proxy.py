@@ -33,7 +33,7 @@ class PageProxyTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.config = configuration(self.root)
         self.asset = self.root / 'embed.js'
-        self.asset.write_text('window.clipgoPageLoaded = true;', encoding='utf-8')
+        self.asset.write_text('window.shibadownPageLoaded = true;', encoding='utf-8')
         self.ipc = Mock(return_value=b'{"ok":true}')
         self.addon = page_proxy.PageProxy(self.config, script_path=self.asset,
             bridge_request=self.ipc, html_rewriter=lambda body, cfg: body + '<!-- injected -->',
@@ -157,7 +157,7 @@ class PageProxyTests(unittest.TestCase):
             self.addon.response(flow)
             self.assertTrue(response.stream)
             self.assertEqual(response.raw_content, b'untouched')
-            self.assertNotIn('clipgo_rewrite', flow.metadata)
+            self.assertNotIn('shibadown_rewrite', flow.metadata)
 
     def test_gzipped_html_rewrite_corrects_headers_but_preserves_csp(self):
         body = b'<html><head></head><body>ok</body></html>'
@@ -198,12 +198,12 @@ class PageProxyTests(unittest.TestCase):
         flow = self.flow('https://res.wx.qq.com/app.js', response=response)
         self.addon.responseheaders(flow)
         self.assertTrue(response.stream)
-        self.assertNotIn('clipgo_rewrite', flow.metadata)
+        self.assertNotIn('shibadown_rewrite', flow.metadata)
 
     def test_hook_counters_distinguish_cache_busting_from_actual_hook_insertion(self):
-        self.addon.script_rewriter = lambda body, url: body + ';globalThis.__clipgoPage.track(x);globalThis.__clipgoPage.wrap(fn);'
+        self.addon.script_rewriter = lambda body, url: body + ';globalThis.__shibadownPage.track(x);globalThis.__shibadownPage.wrap(fn);'
         response = http.Response.make(200, b'var x=1;', {'Content-Type': 'application/javascript'})
-        flow = self.flow('https://res.wx.qq.com/app.js?_clipgo=123', response=response)
+        flow = self.flow('https://res.wx.qq.com/app.js?_shibadown=123', response=response)
         self.addon.responseheaders(flow)
         self.addon.response(flow)
         self.assertEqual(self.addon.state['track_hooks'], 1)

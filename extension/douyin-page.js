@@ -1,10 +1,10 @@
 // MAIN-world bridge: observe only normal same-origin video JSON responses.
 // It neither requests APIs nor changes the responses seen by the website.
 (() => {
-  if (!/(^|\.)douyin\.com$/.test(location.hostname) || window.__clipgoDouyinMediaBridge) return;
-  const parse = globalThis.CLIPGO_DOUYIN?.parse;
+  if (!/(^|\.)douyin\.com$/.test(location.hostname) || window.__shibadownDouyinMediaBridge) return;
+  const parse = globalThis.SHIBADOWN_DOUYIN?.parse;
   if (typeof parse !== "function") return;
-  window.__clipgoDouyinMediaBridge = true;
+  window.__shibadownDouyinMediaBridge = true;
 
   const MAX_BYTES = 2 * 1024 * 1024;
   const cache = new Map();
@@ -28,7 +28,7 @@
       cache.set(item.id, item);
       if (cache.size > 100) cache.delete(cache.keys().next().value);
     }
-    window.postMessage({ type: "clipgo:douyin-media", records }, origin);
+    window.postMessage({ type: "shibadown:douyin-media", records }, origin);
   }
 
   async function inspect(response) {
@@ -93,7 +93,7 @@
   }
 
   window.addEventListener("message", (event) => {
-    if (event.source !== window || event.origin !== origin || event.data?.type !== "clipgo:douyin-media-request") return;
-    if (cache.size) window.postMessage({ type: "clipgo:douyin-media", records: [...cache.values()] }, origin);
+    if (event.source !== window || event.origin !== origin || event.data?.type !== "shibadown:douyin-media-request") return;
+    if (cache.size) window.postMessage({ type: "shibadown:douyin-media", records: [...cache.values()] }, origin);
   });
 })();

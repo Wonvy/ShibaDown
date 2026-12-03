@@ -1,9 +1,9 @@
 {
   "appDescription": {
-    "message": "透過 ClipGo 本機助手，將支援平台的影片儲存為 MP4。支援多個影音平台，需另外安裝助手。"
+    "message": "透過 ShibaDown 本機助手，將支援平台的影片儲存為 MP4。支援多個影音平台，需另外安裝助手。"
   },
   "appName": {
-    "message": "ClipGo - 多平台影片下載"
+    "message": "ShibaDown - 多平台影片下載"
   },
   "bg_already_downloading": {
     "message": "這部影片正在下載中"
@@ -21,10 +21,10 @@
     "message": "抖音播放網址已失效，請重新整理影片頁面並播放後再重試"
   },
   "bg_download_complete": {
-    "message": "ClipGo 下載完成"
+    "message": "ShibaDown 下載完成"
   },
   "bg_download_failed": {
-    "message": "ClipGo 無法下載"
+    "message": "ShibaDown 無法下載"
   },
   "bg_host_disconnected": {
     "message": "與本機助手的連線已中斷"
@@ -36,7 +36,7 @@
     "message": "本機助手拒絕此擴充功能（擴充功能 ID 不符），請重新執行安裝程式"
   },
   "bg_host_not_found": {
-    "message": "找不到 ClipGo 本機助手，請先執行安裝程式"
+    "message": "找不到 ShibaDown 本機助手，請先執行安裝程式"
   },
   "bg_host_start_failed": {
     "message": "本機助手啟動失敗，請重新執行安裝程式"
@@ -54,10 +54,10 @@
     "message": "會員專屬影片，需要登入有權限的帳號"
   },
   "bg_menu_link": {
-    "message": "使用 ClipGo 下載這部影片 (MP4)"
+    "message": "使用 ShibaDown 下載這部影片 (MP4)"
   },
   "bg_menu_page": {
-    "message": "使用 ClipGo 下載目前影片 (MP4)"
+    "message": "使用 ShibaDown 下載目前影片 (MP4)"
   },
   "bg_network_error": {
     "message": "網路錯誤，請檢查網路（或代理伺服器）後重試：$1"
@@ -228,19 +228,19 @@
     "message": "下載失敗："
   },
   "content_download_started": {
-    "message": "已開始下載，可點擊 ClipGo 圖示查看進度"
+    "message": "已開始下載，可點擊 ShibaDown 圖示查看進度"
   },
   "content_download_title": {
-    "message": "使用 ClipGo 下載為 MP4"
+    "message": "使用 ShibaDown 下載為 MP4"
   },
   "content_downloaded_again": {
     "message": "已下載 · 再下載"
   },
   "content_error_prefix": {
-    "message": "ClipGo："
+    "message": "ShibaDown："
   },
   "content_extension_updated": {
-    "message": "ClipGo 已更新，請重新整理此頁面後再試"
+    "message": "ShibaDown 已更新，請重新整理此頁面後再試"
   },
   "content_failed": {
     "message": "失敗"
@@ -306,7 +306,7 @@
     "message": "本機助手狀態"
   },
   "popup_helper_version": {
-    "message": "ClipGo 助手 $1 · yt-dlp $2"
+    "message": "ShibaDown 助手 $1 · yt-dlp $2"
   },
   "popup_login_note": {
     "message": "除 YouTube 可單獨設定外，其他平台會自動使用此瀏覽器的登入狀態。畫質取決於帳號權限；請只下載你有權儲存的內容。"
@@ -327,7 +327,7 @@
     "message": "開啟影片頁面，或貼上影片連結"
   },
   "popup_post_hint": {
-    "message": "在貼文上按右鍵 →「用 ClipGo 下載」，或貼上連結"
+    "message": "在貼文上按右鍵 →「用 ShibaDown 下載」，或貼上連結"
   },
   "popup_preparing": {
     "message": "準備中…"
@@ -366,7 +366,7 @@
     "message": "設定"
   },
   "popup_setup_description": {
-    "message": "首次使用請安裝 ClipGo 本機助手，即可將影片儲存為 MP4。"
+    "message": "首次使用請安裝 ShibaDown 本機助手，即可將影片儲存為 MP4。"
   },
   "popup_setup_mac": {
     "message": "在終端機執行："
@@ -375,7 +375,7 @@
     "message": "還差一步：安裝本機助手"
   },
   "popup_setup_windows": {
-    "message": "執行 ClipGo Windows 安裝程式"
+    "message": "執行 ShibaDown Windows 安裝程式"
   },
   "popup_start_failed": {
     "message": "啟動失敗"

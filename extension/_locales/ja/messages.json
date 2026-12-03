@@ -1,9 +1,9 @@
 {
   "appDescription": {
-    "message": "ClipGo デスクトップヘルパーで対応サイトの動画を MP4 として保存。複数の動画サイトに対応。ヘルパーの別途インストールが必要です。"
+    "message": "ShibaDown デスクトップヘルパーで対応サイトの動画を MP4 として保存。複数の動画サイトに対応。ヘルパーの別途インストールが必要です。"
   },
   "appName": {
-    "message": "ClipGo - 動画ダウンローダー"
+    "message": "ShibaDown - 動画ダウンローダー"
   },
   "bg_already_downloading": {
     "message": "この動画は既にダウンロード中です。"
@@ -21,10 +21,10 @@
     "message": "Douyin の再生 URL の有効期限が切れました。ページを更新して動画を再生し、再試行してください。"
   },
   "bg_download_complete": {
-    "message": "ClipGo ダウンロード完了"
+    "message": "ShibaDown ダウンロード完了"
   },
   "bg_download_failed": {
-    "message": "ClipGo でダウンロードできません"
+    "message": "ShibaDown でダウンロードできません"
   },
   "bg_host_disconnected": {
     "message": "ローカルヘルパーとの接続が切れました。"
@@ -36,7 +36,7 @@
     "message": "拡張機能の ID が一致しないため、ヘルパーが接続を拒否しました。インストーラーを再実行してください。"
   },
   "bg_host_not_found": {
-    "message": "ClipGo のローカルヘルパーが見つかりません。先にインストーラーを実行してください。"
+    "message": "ShibaDown のローカルヘルパーが見つかりません。先にインストーラーを実行してください。"
   },
   "bg_host_start_failed": {
     "message": "ローカルヘルパーを起動できませんでした。インストーラーを再実行してください。"
@@ -54,10 +54,10 @@
     "message": "メンバー限定の動画です。視聴権限のあるアカウントへのログインが必要です。"
   },
   "bg_menu_link": {
-    "message": "この動画を ClipGo でダウンロード (MP4)"
+    "message": "この動画を ShibaDown でダウンロード (MP4)"
   },
   "bg_menu_page": {
-    "message": "現在の動画を ClipGo でダウンロード (MP4)"
+    "message": "現在の動画を ShibaDown でダウンロード (MP4)"
   },
   "bg_network_error": {
     "message": "ネットワークエラーです。接続またはプロキシを確認して再試行してください: $1"
@@ -228,19 +228,19 @@
     "message": "ダウンロード失敗："
   },
   "content_download_started": {
-    "message": "ダウンロードを開始しました。ClipGo アイコンから進行状況を確認できます。"
+    "message": "ダウンロードを開始しました。ShibaDown アイコンから進行状況を確認できます。"
   },
   "content_download_title": {
-    "message": "ClipGo で MP4 としてダウンロード"
+    "message": "ShibaDown で MP4 としてダウンロード"
   },
   "content_downloaded_again": {
     "message": "保存済み · 再保存"
   },
   "content_error_prefix": {
-    "message": "ClipGo："
+    "message": "ShibaDown："
   },
   "content_extension_updated": {
-    "message": "ClipGo が更新されました。このページを再読み込みして、もう一度お試しください。"
+    "message": "ShibaDown が更新されました。このページを再読み込みして、もう一度お試しください。"
   },
   "content_failed": {
     "message": "失敗"
@@ -306,7 +306,7 @@
     "message": "ローカルヘルパーの状態"
   },
   "popup_helper_version": {
-    "message": "ClipGo ヘルパー $1 · yt-dlp $2"
+    "message": "ShibaDown ヘルパー $1 · yt-dlp $2"
   },
   "popup_login_note": {
     "message": "YouTube は個別に設定できます。他のサイトでは、このブラウザーのログイン状態を自動で使用します。画質はアカウントの権限によって異なります。保存する権利のあるコンテンツのみダウンロードしてください。"
@@ -327,7 +327,7 @@
     "message": "動画ページを開くか、リンクを貼り付け"
   },
   "popup_post_hint": {
-    "message": "投稿を右クリック →「ClipGo でダウンロード」、またはリンクを貼り付け"
+    "message": "投稿を右クリック →「ShibaDown でダウンロード」、またはリンクを貼り付け"
   },
   "popup_preparing": {
     "message": "準備中…"
@@ -366,7 +366,7 @@
     "message": "設定"
   },
   "popup_setup_description": {
-    "message": "ClipGo ヘルパーを一度インストールすると、動画を MP4 で保存できます。"
+    "message": "ShibaDown ヘルパーを一度インストールすると、動画を MP4 で保存できます。"
   },
   "popup_setup_mac": {
     "message": "ターミナルで実行："
@@ -375,7 +375,7 @@
     "message": "あと一歩：ヘルパーをインストール"
   },
   "popup_setup_windows": {
-    "message": "ClipGo の Windows インストーラーを実行"
+    "message": "ShibaDown の Windows インストーラーを実行"
   },
   "popup_start_failed": {
     "message": "ダウンロードを開始できませんでした"

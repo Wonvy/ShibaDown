@@ -1,4 +1,4 @@
-ClipGo Channels — third-party notices
+ShibaDown Channels — third-party notices
 ====================================
 
 This is a local development/test tool. Its Python source implements the user

@@ -1,9 +1,9 @@
 {
   "appDescription": {
-    "message": "Save supported videos as MP4 with the ClipGo desktop helper. Supports multiple video platforms. Helper installation required."
+    "message": "Save supported videos as MP4 with the ShibaDown desktop helper. Supports multiple video platforms. Helper installation required."
   },
   "appName": {
-    "message": "ClipGo - Video Downloader"
+    "message": "ShibaDown - Video Downloader"
   },
   "bg_already_downloading": {
     "message": "This video is already downloading."
@@ -21,10 +21,10 @@
     "message": "The Douyin playback URL has expired. Refresh and play the video, then retry."
   },
   "bg_download_complete": {
-    "message": "ClipGo download complete"
+    "message": "ShibaDown download complete"
   },
   "bg_download_failed": {
-    "message": "ClipGo could not download"
+    "message": "ShibaDown could not download"
   },
   "bg_host_disconnected": {
     "message": "The connection to the local helper was lost."
@@ -36,7 +36,7 @@
     "message": "The helper rejected this extension because its ID does not match. Run the installer again."
   },
   "bg_host_not_found": {
-    "message": "ClipGo's local helper was not found. Run the installer first."
+    "message": "ShibaDown's local helper was not found. Run the installer first."
   },
   "bg_host_start_failed": {
     "message": "The local helper could not start. Run the installer again."
@@ -54,10 +54,10 @@
     "message": "This members-only video requires an account with access."
   },
   "bg_menu_link": {
-    "message": "Download this video with ClipGo (MP4)"
+    "message": "Download this video with ShibaDown (MP4)"
   },
   "bg_menu_page": {
-    "message": "Download the current video with ClipGo (MP4)"
+    "message": "Download the current video with ShibaDown (MP4)"
   },
   "bg_network_error": {
     "message": "Network error. Check your connection or proxy and retry: $1"
@@ -228,19 +228,19 @@
     "message": "Download failed: "
   },
   "content_download_started": {
-    "message": "Download started. Click the ClipGo icon to see progress."
+    "message": "Download started. Click the ShibaDown icon to see progress."
   },
   "content_download_title": {
-    "message": "Download as MP4 with ClipGo"
+    "message": "Download as MP4 with ShibaDown"
   },
   "content_downloaded_again": {
     "message": "Saved · Download again"
   },
   "content_error_prefix": {
-    "message": "ClipGo: "
+    "message": "ShibaDown: "
   },
   "content_extension_updated": {
-    "message": "ClipGo has been updated. Refresh this page and try again."
+    "message": "ShibaDown has been updated. Refresh this page and try again."
   },
   "content_failed": {
     "message": "Failed"
@@ -306,7 +306,7 @@
     "message": "Local helper status"
   },
   "popup_helper_version": {
-    "message": "ClipGo helper $1 · yt-dlp $2"
+    "message": "ShibaDown helper $1 · yt-dlp $2"
   },
   "popup_login_note": {
     "message": "Other sites automatically use your sign-in from this browser; YouTube has its own setting. Available quality depends on your account. Only download content you have permission to save."
@@ -327,7 +327,7 @@
     "message": "Open a video or paste its link"
   },
   "popup_post_hint": {
-    "message": "Right-click a post → “Download with ClipGo”, or paste its link"
+    "message": "Right-click a post → “Download with ShibaDown”, or paste its link"
   },
   "popup_preparing": {
     "message": "Preparing…"
@@ -366,7 +366,7 @@
     "message": "Settings"
   },
   "popup_setup_description": {
-    "message": "Install the ClipGo helper once to save videos as MP4."
+    "message": "Install the ShibaDown helper once to save videos as MP4."
   },
   "popup_setup_mac": {
     "message": "Run in Terminal:"
@@ -375,7 +375,7 @@
     "message": "One more step: install the helper"
   },
   "popup_setup_windows": {
-    "message": "Run the ClipGo Windows installer"
+    "message": "Run the ShibaDown Windows installer"
   },
   "popup_start_failed": {
     "message": "Could not start download"

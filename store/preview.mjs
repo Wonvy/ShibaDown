@@ -22,41 +22,41 @@ const copy = {
     label: "BROWSER EXTENSION", heading: "Your videos.\nSaved as MP4.",
     body: "Paste a video link, choose the quality, and keep your downloads in one place.",
     quality: "Choose the quality", platforms: "Multiple video platforms", languages: "Five interface languages",
-    helper: "Requires the ClipGo desktop helper. Availability and quality depend on the source and your viewing access.",
+    helper: "Requires the ShibaDown desktop helper. Availability and quality depend on the source and your viewing access.",
     sample: "Interface preview · Sample helper status · No downloads run here",
-    blocked: "This is a local interface preview. Downloads and desktop actions are disabled.", folder: "Downloads / ClipGo (sample)",
+    blocked: "This is a local interface preview. Downloads and desktop actions are disabled.", folder: "Downloads / ShibaDown (sample)",
   },
   ja: {
     label: "ブラウザ拡張機能", heading: "動画を、\nMP4で保存。",
     body: "動画リンクを貼り付けて画質を選択。ダウンロードを一か所で管理できます。",
     quality: "画質を選択", platforms: "複数の動画サービスに対応", languages: "5言語のインターフェース",
-    helper: "ClipGo デスクトップヘルパーが必要です。保存の可否と画質は、配信元と視聴権限によって異なります。",
+    helper: "ShibaDown デスクトップヘルパーが必要です。保存の可否と画質は、配信元と視聴権限によって異なります。",
     sample: "画面プレビュー · ヘルパーの状態はサンプル · ダウンロードは実行されません",
-    blocked: "これはローカルの画面プレビューです。ダウンロードとデスクトップ操作は無効です。", folder: "Downloads / ClipGo（サンプル）",
+    blocked: "これはローカルの画面プレビューです。ダウンロードとデスクトップ操作は無効です。", folder: "Downloads / ShibaDown（サンプル）",
   },
   ko: {
     label: "브라우저 확장 프로그램", heading: "동영상을\nMP4로 저장하세요.",
     body: "동영상 링크를 붙여 넣고 화질을 선택하세요. 다운로드를 한곳에서 관리할 수 있습니다.",
     quality: "화질 선택", platforms: "다양한 동영상 플랫폼 지원", languages: "5개 언어 인터페이스",
-    helper: "ClipGo 데스크톱 도우미가 필요합니다. 저장 가능 여부와 화질은 원본 및 시청 권한에 따라 달라집니다.",
+    helper: "ShibaDown 데스크톱 도우미가 필요합니다. 저장 가능 여부와 화질은 원본 및 시청 권한에 따라 달라집니다.",
     sample: "화면 미리보기 · 도우미 상태는 예시 · 실제 다운로드 없음",
-    blocked: "로컬 화면 미리보기입니다. 다운로드 및 데스크톱 작업은 비활성화되어 있습니다.", folder: "Downloads / ClipGo (예시)",
+    blocked: "로컬 화면 미리보기입니다. 다운로드 및 데스크톱 작업은 비활성화되어 있습니다.", folder: "Downloads / ShibaDown (예시)",
   },
   zh_CN: {
     label: "浏览器扩展", heading: "喜欢的视频，\n保存为 MP4。",
     body: "粘贴视频链接，选择画质，在同一个地方管理下载。",
     quality: "自由选择画质", platforms: "支持多个视频平台", languages: "提供五种界面语言",
-    helper: "需要安装 ClipGo 本地助手。能否保存及可用画质取决于视频来源和账号观看权限。",
+    helper: "需要安装 ShibaDown 本地助手。能否保存及可用画质取决于视频来源和账号观看权限。",
     sample: "界面预览 · 助手状态为示例 · 此处不会执行下载",
-    blocked: "这是本地界面预览，下载和桌面操作已禁用。", folder: "Downloads / ClipGo（示例）",
+    blocked: "这是本地界面预览，下载和桌面操作已禁用。", folder: "Downloads / ShibaDown（示例）",
   },
   zh_TW: {
     label: "瀏覽器擴充功能", heading: "喜歡的影片，\n儲存為 MP4。",
     body: "貼上影片連結，選擇畫質，在同一個地方管理下載。",
     quality: "自由選擇畫質", platforms: "支援多個影片平台", languages: "提供五種介面語言",
-    helper: "需要安裝 ClipGo 本機助手。能否儲存及可用畫質取決於影片來源和帳號觀看權限。",
+    helper: "需要安裝 ShibaDown 本機助手。能否儲存及可用畫質取決於影片來源和帳號觀看權限。",
     sample: "介面預覽 · 助手狀態為範例 · 此處不會執行下載",
-    blocked: "這是本機介面預覽，下載和桌面操作已停用。", folder: "Downloads / ClipGo（範例）",
+    blocked: "這是本機介面預覽，下載和桌面操作已停用。", folder: "Downloads / ShibaDown（範例）",
   },
 };
 
@@ -120,14 +120,14 @@ async function mockScript(locale, expanded) {
 function showcase(locale, expanded) {
   const text = copy[locale];
   const languages = Object.entries(languageNames).map(([code, name]) => `<span${code === locale ? ' class="selected"' : ""}>${escapeHTML(name)}</span>`).join("");
-  return `<!doctype html><html lang="${locale.replace("_", "-")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ClipGo — ${escapeHTML(text.label)}</title><link rel="stylesheet" href="/showcase.css"></head>
+  return `<!doctype html><html lang="${locale.replace("_", "-")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShibaDown — ${escapeHTML(text.label)}</title><link rel="stylesheet" href="/showcase.css"></head>
   <body><main class="canvas"><section class="story">
-    <div class="brand"><img src="/icons/icon128.png" width="46" height="46" alt=""><span>ClipGo</span></div>
+    <div class="brand"><img src="/icons/icon128.png" width="46" height="46" alt=""><span>ShibaDown</span></div>
     <div class="eyebrow">${escapeHTML(text.label)}</div>
     <h1>${escapeHTML(text.heading).replace(/\n/g, "<br>")}</h1><p class="intro">${escapeHTML(text.body)}</p>
     <ul><li>${escapeHTML(text.quality)}</li><li>${escapeHTML(text.platforms)}</li><li>${escapeHTML(text.languages)}</li></ul>
     <div class="languages">${languages}</div><p class="helper">${escapeHTML(text.helper)}</p>
-  </section><section class="product"><div class="window${expanded ? " expanded" : ""}"><iframe title="ClipGo" src="/popup?locale=${locale}${expanded ? "&amp;expanded=1" : ""}"></iframe></div></section>
+  </section><section class="product"><div class="window${expanded ? " expanded" : ""}"><iframe title="ShibaDown" src="/popup?locale=${locale}${expanded ? "&amp;expanded=1" : ""}"></iframe></div></section>
   <footer>${escapeHTML(text.sample)}</footer></main></body></html>`;
 }
 
@@ -213,7 +213,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const server = createPreviewServer();
   server.on("error", (error) => { console.error("Preview server failed:", error.code || error.name); process.exitCode = 1; });
   server.listen(port, "127.0.0.1", () => {
-    console.log(`ClipGo local preview: http://127.0.0.1:${port}/showcase?locale=en`);
+    console.log(`ShibaDown local preview: http://127.0.0.1:${port}/showcase?locale=en`);
     console.log("Uses sample data only; no native helper, account access, or downloads.");
   });
 }

@@ -1,6 +1,6 @@
-# ClipGo 开发文档
+# ShibaDown 开发文档
 
-这份文档面向要修改、调试或发布 ClipGo 的开发者。使用方法见 [README](../README.md)。
+这份文档面向要修改、调试或发布 ShibaDown 的开发者。使用方法见 [README](../README.md)。
 
 - [整体架构](#整体架构)
 - [插件 extension/](#插件-extension)
@@ -24,9 +24,9 @@ popup.js  ──┼────────────────────�
                                                │  · 读取 cookie → chrome.cookies
            chrome.storage.onChanged            │
 popup.js / content.js ◄────────────────────────┤
-  (渲染进度)                                    │ chrome.runtime.connectNative("com.clipgo.host")
+  (渲染进度)                                    │ chrome.runtime.connectNative("com.shibadown.host")
                                                ▼
-                                     clipgo_host.py（每个连接一个进程）
+                                     shibadown_host.py（每个连接一个进程）
                                                │ subprocess（每个任务一个）
                                                ▼
                                   yt-dlp ─► ffmpeg 合并 MP4（deno 处理 YouTube JS 验证）
@@ -42,14 +42,14 @@ popup.js / content.js ◄──────────────────�
 | 文件 | 职责 |
 |---|---|
 | `manifest.json` | MV3 配置。`key` 固定扩展 ID；为八个视频网站及其分享短链接声明权限；腾讯视频仅授权 `v.qq.com`，不授权整个 `qq.com` |
-| `common.js` | `CLIPGO.detect(url)`：识别链接和单链接分享文案；标题回退；画质选项；默认设置。弹窗、后台 (`importScripts`) 和页面脚本共用 |
+| `common.js` | `SHIBADOWN.detect(url)`：识别链接和单链接分享文案；标题回退；画质选项；默认设置。弹窗、后台 (`importScripts`) 和页面脚本共用 |
 | `background.js` | 任务管理、助手连接、cookie 收集、错误提示翻译、右键菜单、通知、角标 |
 | `content.js` | 页面上的悬浮「MP4」按钮 |
 | `douyin-media.js` | 有界解析抖音已加载的播放数据，只输出视频 ID、标题与合法明文播放格式 |
 | `douyin-page.js` | MAIN 环境只读观察抖音正常同源视频 JSON 响应，将播放信息交给页面脚本 |
 | `popup.*` | 工具栏弹窗：链接输入、画质、任务列表、设置 |
 
-### 链接识别 `CLIPGO.detect`
+### 链接识别 `SHIBADOWN.detect`
 
 返回 `null`（不支持的网站）或 `{ site, isVideo, url }`。普通视频链接去掉跟踪参数，小红书和短链接保留访问所需的完整查询参数；分享文案必须恰好包含一个 http(s) 链接：
 
@@ -103,11 +103,11 @@ X 支持 `x.com/用户名/status/数字ID`、`/i/web/status/数字ID` 和对应�
 
 最多保留 30 条已结束的任务。进度写入 `storage` 有 300ms 节流。
 
-标题展示使用 `CLIPGO.taskTitle()`：正常标题 → 文件名去掉扩展名和 `[ID]` → 视频链接。含 U+FFFD 替换字符的标题不展示。恢复旧任务时，后台最多提交 30 个损坏路径给 `repairPaths`，再用修复后的文件名恢复标题；正常标题和文件路径保持原值。
+标题展示使用 `SHIBADOWN.taskTitle()`：正常标题 → 文件名去掉扩展名和 `[ID]` → 视频链接。含 U+FFFD 替换字符的标题不展示。恢复旧任务时，后台最多提交 30 个损坏路径给 `repairPaths`，再用修复后的文件名恢复标题；正常标题和文件路径保持原值。
 
 ### 页面按钮 content.js
 
-- 只用**一个**按钮，放在 `<body>` 下的 closed shadow root 里（`<clipgo-quick>`），用 `position: fixed` 定位到目标元素的左上角。按钮不在页面的 `<a>` 里，所以点击不会触发跳转；z-index 最大，能盖在 YouTube 的悬停预览上面。
+- 只用**一个**按钮，放在 `<body>` 下的 closed shadow root 里（`<shibadown-quick>`），用 `position: fixed` 定位到目标元素的左上角。按钮不在页面的 `<a>` 里，所以点击不会触发跳转；z-index 最大，能盖在 YouTube 的悬停预览上面。
 - 目标检测（`findTarget`），按顺序：
   1. 指针下最近的 `<a>`，链接是视频，并且尺寸 ≥ 100×56（用来排除标题链接）
   2. `document.elementsFromPoint` 里的 `<video>`（能穿过覆盖层）：
@@ -120,7 +120,7 @@ X 支持 `x.com/用户名/status/数字ID`、`/i/web/status/数字ID` 和对应�
 - 小红书、TikTok、抖音和腾讯视频识别所属视频卡片或播放器，避免把背景推荐视频误认为当前视频。小红书优先保留带访问令牌的笔记链接，图文详情浮层没有视频时不会回退到背景视频。
 - 页面脚本响应 `{cmd:"currentVideo", url?}`，返回 `{url, title, media?}`。弹窗和「下载当前视频」右键操作借此识别当前详情页、信息流或浮层中的视频；候选不唯一时返回空 URL，要求用户打开具体视频或粘贴链接。重试时可传入原视频页 URL，重新取得与该视频匹配的播放信息。
 - 抖音专用取源页响应 `{cmd:"pageVideo", url}`，返回相同结构。它仅在明确的 `/video/ID` 页面、没有 `modal_id`、请求 URL 与页面 URL 完全对应时读取同 ID 的 SSR / 桥接记录；无需播放器可见或已经开始播放，不借用信息流中的其他记录。
-- `currentVideo` 中的抖音 `blob:` 播放器通过 `RENDER_DATA` 或正常 API 响应里的同 ID 播放记录关联，要求播放器可见、已加载且祖先视频 ID 一致；不会把邻近推荐视频当作目标。`CLIPGO_DOUYIN.parse()` 支持对象、JSON 和 URL 编码 JSON，限制 2 MiB 输入、深度 16、10000 个遍历节点、100 条记录和每条 16 个格式。
+- `currentVideo` 中的抖音 `blob:` 播放器通过 `RENDER_DATA` 或正常 API 响应里的同 ID 播放记录关联，要求播放器可见、已加载且祖先视频 ID 一致；不会把邻近推荐视频当作目标。`SHIBADOWN_DOUYIN.parse()` 支持对象、JSON 和 URL 编码 JSON，限制 2 MiB 输入、深度 16、10000 个遍历节点、100 条记录和每条 16 个格式。
 - 抖音 MAIN 脚本在 `document_start` 观察同源视频 detail/feed 等接口的 fetch / XHR JSON 响应副本；不主动请求 API、不读取 cookie、不改变响应。只传递白名单 HTTPS `douyinvod.com` 播放地址和 H.264 格式，拒绝账号、显式端口及加密信息；两侧均检查 `postMessage` 来源和源站，重播最多 100 条缓存记录。
 - 抖音临时签名播放地址仅随本次下载消息传给助手，不写入 `chrome.storage` 任务历史。下载或重试先查询已打开页面；明确视频页仍无匹配信息时，创建非激活、静音的后台标签页，不弹出独立窗口、不切换当前标签页。每 500 ms 查询 `pageVideo`，最多 24 次（约 12 秒）；成功或超时后关闭仍由扩展拥有的专用标签页，用户接管或导航后保留。未取得信息仍可尝试标准解析，网站的登录或验证要求由用户正常完成。
 - 准备阶段的取消必须立即停止取源和后续下载启动，并清理仍由扩展拥有的专用标签页；不能等轮询超时后再取消，也不能误关用户接管的标签页。
@@ -128,16 +128,16 @@ X 支持 `x.com/用户名/status/数字ID`、`/i/web/status/数字ID` 和对应�
 
 ## 本地助手 host/
 
-`clipgo_host.py` 只依赖 Python 标准库，兼容 Python 3.8+，Windows 和 macOS 用同一份代码。
+`shibadown_host.py` 只依赖 Python 标准库，兼容 Python 3.8+，Windows 和 macOS 用同一份代码。
 
 | | Windows | macOS |
 |---|---|---|
-| 安装目录 | `%LOCALAPPDATA%\ClipGo` | `~/Library/Application Support/ClipGo` |
+| 安装目录 | `%LOCALAPPDATA%\ShibaDown` | `~/Library/Application Support/ShibaDown` |
 | Python | 嵌入式 Python 3.12（`python\`） | 系统 `/usr/bin/python3` |
-| 启动入口 | `clipgo_host.bat` | `clipgo_host.py`（shebang） |
+| 启动入口 | `shibadown_host.bat` | `shibadown_host.py`（shebang） |
 | yt-dlp | `bin\yt-dlp.exe`（单文件版） | `bin/yt-dlp-mac/yt-dlp_macos`（解压版） |
 | ffmpeg | yt-dlp/FFmpeg-Builds win64-gpl | martin-riedl.de（arm64 / amd64） |
-| 注册方式 | 注册表 `HKCU\Software\{Google\Chrome,Microsoft\Edge,Chromium,BraveSoftware\Brave-Browser}\NativeMessagingHosts\com.clipgo.host` | `~/Library/Application Support/{Google/Chrome,Microsoft Edge,…}/NativeMessagingHosts/com.clipgo.host.json` |
+| 注册方式 | 注册表 `HKCU\Software\{Google\Chrome,Microsoft\Edge,Chromium,BraveSoftware\Brave-Browser}\NativeMessagingHosts\com.shibadown.host` | `~/Library/Application Support/{Google/Chrome,Microsoft Edge,…}/NativeMessagingHosts/com.shibadown.host.json` |
 | 取消任务 | `taskkill /T /F`（连同 ffmpeg 子进程） | `killpg(SIGTERM)`（独立进程组） |
 | 打开位置 | `explorer /select,` | `open -R` |
 | 选择文件夹 | PowerShell `FolderBrowserDialog` | AppleScript `choose folder` |
@@ -198,9 +198,9 @@ X 支持 `x.com/用户名/status/数字ID`、`/i/web/status/数字ID` 和对应�
 
 ```
 yt-dlp --ignore-config --encoding utf-8 --no-playlist --no-mtime --newline --progress
-       --progress-template "download:CLIPGO_PJ:%(progress._percent_str)s|…|%(info.title)j"
-       --print "before_dl:CLIPGO_TJ:%(title)j"
-       --print "after_move:CLIPGO_FJ:%(filepath)j" --no-quiet
+       --progress-template "download:SHIBADOWN_PJ:%(progress._percent_str)s|…|%(info.title)j"
+       --print "before_dl:SHIBADOWN_TJ:%(title)j"
+       --print "after_move:SHIBADOWN_FJ:%(filepath)j" --no-quiet
        --ffmpeg-location <bin>
        -f "bv*+ba/b" -S <排序规则>
        --merge-output-format mp4 --remux-video mp4
@@ -210,14 +210,14 @@ yt-dlp --ignore-config --encoding utf-8 --no-playlist --no-mtime --newline --pro
        -- <url>
 ```
 
-- 进度、下载前标题和最终文件路径分别使用 `CLIPGO_PJ:` / `CLIPGO_TJ:` / `CLIPGO_FJ:`。`j` 模板把标题与路径编码为 JSON 字符串，保留中文、emoji、引号和换行；助手先按前缀拆分，再解码字符串。旧 `CLIPGO_P:` / `CLIPGO_F:` 行仍可解析。
+- 进度、下载前标题和最终文件路径分别使用 `SHIBADOWN_PJ:` / `SHIBADOWN_TJ:` / `SHIBADOWN_FJ:`。`j` 模板把标题与路径编码为 JSON 字符串，保留中文、emoji、引号和换行；助手先按前缀拆分，再解码字符串。旧 `SHIBADOWN_P:` / `SHIBADOWN_F:` 行仍可解析。
 - `--print` 会自动开启 `--quiet`，所以要加 `--no-quiet`，否则看不到 `[Merger]` 行，界面就无法显示「合并中」。
 - `--ignore-config` 避免用户自己的 yt-dlp 配置干扰。
 - `--encoding utf-8` 与助手读取管道的编码保持一致，防止 Windows 下中文标题和完成路径乱码。
 - `before_dl` 标题会立即通过 `stage` 消息更新任务，并保留到 `done`，避免快速下载没有进度消息时始终显示 URL。
 - 哔哩哔哩沿用 `--no-playlist`：普通分 P 视频未指定 `p` 时下载第一 P，指定 `?p=N` 时下载该 P，不批量下载整套视频；助手保留 URL 中的分 P 参数。
 - 抖音有匹配的网页播放信息时，用 `--load-info-json <临时文件>` 替代末尾的页面 URL；格式选择仍使用用户的画质设置。
-- 腾讯视频加载内置 `plugins/yt_dlp_plugins/extractor/clipgo_tencent.py`，按网站正常播放器方式传递 `v.qq.com` 登录信息，不扩大 cookie 域，也不修改客户端或加密参数。HLS 的 `EXT-X-KEY` / `EXT-X-SESSION-KEY` 允许 `METHOD=NONE`，以及 `METHOD=AES-128` 且 `KEYFORMAT` 缺省或为 `identity` 的普通加密流，由 yt-dlp 标准处理；保留 API 和清单中的 DRM 标记，其他加密方法或未知 `KEYFORMAT` 不扩展支持。插件继续比较可用 HLS 时长与视频信息中的完整时长；只有试看、受保护或暂不支持的格式、无法确认完整性时给出明确错误，不将试看片段报告为完整下载。
+- 腾讯视频加载内置 `plugins/yt_dlp_plugins/extractor/shibadown_tencent.py`，按网站正常播放器方式传递 `v.qq.com` 登录信息，不扩大 cookie 域，也不修改客户端或加密参数。HLS 的 `EXT-X-KEY` / `EXT-X-SESSION-KEY` 允许 `METHOD=NONE`，以及 `METHOD=AES-128` 且 `KEYFORMAT` 缺省或为 `identity` 的普通加密流，由 yt-dlp 标准处理；保留 API 和清单中的 DRM 标记，其他加密方法或未知 `KEYFORMAT` 不扩展支持。插件继续比较可用 HLS 时长与视频信息中的完整时长；只有试看、受保护或暂不支持的格式、无法确认完整性时给出明确错误，不将试看片段报告为完整下载。
 
 画质用 `-S`（格式排序）而不是写死的 `-f`，这样视频达不到所选分辨率时会自动降级：
 
@@ -255,18 +255,18 @@ yt-dlp 从 2025 年底开始，下载 YouTube 需要外部 JavaScript 运行时�
 
 ## 调试
 
-**插件后台**：扩展管理页 → ClipGo → 「Service Worker / 检查视图」，可以看到 `console` 输出和 `chrome.storage`。
+**插件后台**：扩展管理页 → ShibaDown → 「Service Worker / 检查视图」，可以看到 `console` 输出和 `chrome.storage`。
 
 **弹窗**：在弹窗上右键 →「检查」。
 
-**页面按钮**：在 YouTube 页面打开开发者工具，Console 顶部的上下文切换到 **ClipGo**（content script 运行在独立环境中）。
+**页面按钮**：在 YouTube 页面打开开发者工具，Console 顶部的上下文切换到 **ShibaDown**（content script 运行在独立环境中）。
 
 **助手**：
 - 日志：安装目录下的 `host.log`
 - 浏览器连接失败的原因会出现在后台 service worker 的 console 里（如 `Specified native messaging host not found.`）
 - 不经过浏览器直接测试，见下一节
 
-**改了 `clipgo_host.py` 之后**要重新运行安装脚本，它才会被复制到安装目录。或者在开发时直接把改好的文件复制过去。
+**改了 `shibadown_host.py` 之后**要重新运行安装脚本，它才会被复制到安装目录。或者在开发时直接把改好的文件复制过去。
 
 ## 测试
 
@@ -287,27 +287,27 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ```bash
 # 检查助手状态
-python3 tools/nm_client.py "$HOME/Library/Application Support/ClipGo/clipgo_host.py" \
+python3 tools/nm_client.py "$HOME/Library/Application Support/ShibaDown/shibadown_host.py" \
   '[0, {"action": "ping", "rid": 1}]'
 
 # 真实下载（19 秒的视频）
-python3 tools/nm_client.py "$HOME/Library/Application Support/ClipGo/clipgo_host.py" \
+python3 tools/nm_client.py "$HOME/Library/Application Support/ShibaDown/shibadown_host.py" \
   '[0, {"action": "download", "id": "t1", "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "quality": "1080"}]'
 
 # 下载 2 秒后取消
-python3 tools/nm_client.py "$HOME/Library/Application Support/ClipGo/clipgo_host.py" \
+python3 tools/nm_client.py "$HOME/Library/Application Support/ShibaDown/shibadown_host.py" \
   '[0, {"action": "download", "id": "t1", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"}]' \
   '[2, {"action": "cancel", "id": "t1"}]'
 ```
 
-Windows 上把第一个参数换成 `%LOCALAPPDATA%\ClipGo\clipgo_host.bat`。
+Windows 上把第一个参数换成 `%LOCALAPPDATA%\ShibaDown\shibadown_host.bat`。
 
-想不联网测试进度解析、错误处理和取消，可以在临时目录放一份 `clipgo_host.py`，`bin/` 里放一个假的 `yt-dlp` 脚本，按协议格式输出 `CLIPGO_PJ:…`、`CLIPGO_TJ:…`、`CLIPGO_FJ:…` 行；标题和路径字段必须是合法 JSON 字符串。
+想不联网测试进度解析、错误处理和取消，可以在临时目录放一份 `shibadown_host.py`，`bin/` 里放一个假的 `yt-dlp` 脚本，按协议格式输出 `SHIBADOWN_PJ:…`、`SHIBADOWN_TJ:…`、`SHIBADOWN_FJ:…` 行；标题和路径字段必须是合法 JSON 字符串。
 
 用 ffprobe 检查下载结果的编码：
 
 ```bash
-"$HOME/Library/Application Support/ClipGo/bin/ffprobe" -v error \
+"$HOME/Library/Application Support/ShibaDown/bin/ffprobe" -v error \
   -show_entries stream=codec_name,width,height -of compact "文件.mp4"
 ```
 
@@ -343,17 +343,17 @@ Windows 上把第一个参数换成 `%LOCALAPPDATA%\ClipGo\clipgo_host.bat`。
 扩展 ID 由 `manifest.json` 的 `key`（RSA 公钥的 DER 格式再 base64 编码）决定。如果 fork 后想换成自己的 ID：
 
 ```bash
-openssl genrsa -out clipgo_key.pem 2048
-openssl rsa -in clipgo_key.pem -pubout -outform DER -out pub.der
+openssl genrsa -out shibadown_key.pem 2048
+openssl rsa -in shibadown_key.pem -pubout -outform DER -out pub.der
 base64 -i pub.der | tr -d '\n'                                       # → manifest.json 的 "key"
 shasum -a 256 pub.der | cut -c1-32 | tr '0-9a-f' 'a-p'               # → 新的扩展 ID
 ```
 
-然后修改三处的 `EXT_ID` / `$ExtId`：`host/install-mac.sh`、`host/install-windows.ps1`，以及 README 里的说明。私钥 `clipgo_key.pem` 不要提交到仓库，只有打包 `.crx` 时才需要。
+然后修改三处的 `EXT_ID` / `$ExtId`：`host/install-mac.sh`、`host/install-windows.ps1`，以及 README 里的说明。私钥 `shibadown_key.pem` 不要提交到仓库，只有打包 `.crx` 时才需要。
 
 ## 发布新版本
 
-1. 修改 `extension/manifest.json` 的 `version`，以及 `host/clipgo_host.py` 的 `VERSION`
+1. 修改 `extension/manifest.json` 的 `version`，以及 `host/shibadown_host.py` 的 `VERSION`
 2. 按上面的清单测试
 3. 提交并打 tag：`git tag v1.x.x && git push --tags`
 4. 通知同事 `git pull`，重新运行安装脚本，在扩展管理页刷新插件，再刷新视频网站页面。升级到 1.2.3 必须同步更新助手及内置插件，才能完整支持抖音后台取源、准备阶段取消、腾讯视频登录与试看检查、JSON 标题 / 路径协议及旧任务路径修复

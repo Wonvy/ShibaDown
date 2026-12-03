@@ -58,7 +58,7 @@ foreach ($name in 'ffmpeg.exe', 'ffprobe.exe') {
     Copy-Item -LiteralPath $binary[0].FullName -Destination "$payload\runtime\bin\$name"
 }
 Copy-Item -LiteralPath "$cache\yt-dlp.exe" -Destination "$payload\runtime\bin\yt-dlp.exe"
-Copy-Item -LiteralPath "$repo\host\clipgo_host.py" -Destination "$payload\host\clipgo_host.py"
+Copy-Item -LiteralPath "$repo\host\shibadown_host.py" -Destination "$payload\host\shibadown_host.py"
 Copy-Item -LiteralPath "$repo\host\browser-stores.json" -Destination "$payload\host\browser-stores.json"
 Copy-CleanTree "$repo\host\plugins" "$payload\host\plugins"
 Copy-CleanTree "$repo\extension" "$payload\extension"
@@ -73,7 +73,7 @@ foreach ($notice in Get-ChildItem -LiteralPath $ffmpeg -File -Recurse | Where-Ob
 
 $manifest = Get-Content -LiteralPath "$payload\extension\manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $version = $manifest.version
-$icon = Join-Path $build 'ClipGo.ico'
+$icon = Join-Path $build 'ShibaDown.ico'
 # ICO can contain the existing PNG images directly, preserving the extension artwork.
 $sizes = @(16, 32, 48, 128)
 $images = @($sizes | ForEach-Object { ,([IO.File]::ReadAllBytes("$repo\extension\icons\icon$_.png")) })
@@ -105,9 +105,9 @@ Write-Output 'Validating offline payload'
 & "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PSScriptRoot\install-runtime.ps1" -PayloadDir $payload -ValidateOnly
 if ($LASTEXITCODE -ne 0) { throw 'Payload validation failed' }
 
-$output = Join-Path $dist "ClipGo-$version-Windows-x64-Setup.exe"
-if ($LocalSetup) { $output = Join-Path $dist "ClipGo-$version-Local-Windows-x64-Setup.exe" }
-$guideExe = Join-Path $build 'ClipGoSetup.exe'
+$output = Join-Path $dist "ShibaDown-$version-Windows-x64-Setup.exe"
+if ($LocalSetup) { $output = Join-Path $dist "ShibaDown-$version-Local-Windows-x64-Setup.exe" }
+$guideExe = Join-Path $build 'ShibaDownSetup.exe'
 $sidebar = Join-Path $build 'setup-sidebar.bmp'
 & "$PSScriptRoot\make-artwork.ps1" -IconPng "$repo\extension\icons\icon128.png" -Output $sidebar
 $compilerCSharp = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'

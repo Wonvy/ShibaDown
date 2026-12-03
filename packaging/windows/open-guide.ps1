@@ -72,7 +72,7 @@ $browsers = @(Get-SetupBrowsers)
 $script:selectedBrowser = if ($browsers.Count) { $browsers[(Get-SetupBrowserIndex $browsers)] } else { $null }
 [xml]$xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="ClipGo" Width="450" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+ Title="ShibaDown" Width="450" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
  Background="#FAF9FC" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" Foreground="#292431" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="Button">
@@ -104,7 +104,7 @@ $script:selectedBrowser = if ($browsers.Count) { $browsers[(Get-SetupBrowserInde
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="26,22,26,22">
    <DockPanel Margin="0,0,0,20">
-    <TextBlock Text="ClipGo" FontSize="19" FontWeight="Bold" Foreground="#854DB3"/>
+    <TextBlock Text="ShibaDown" FontSize="19" FontWeight="Bold" Foreground="#854DB3"/>
     <TextBlock x:Name="Installed" TextAlignment="Right" VerticalAlignment="Center" Foreground="#8C8393" FontSize="11"/>
    </DockPanel>
    <TextBlock x:Name="Heading" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap"/>

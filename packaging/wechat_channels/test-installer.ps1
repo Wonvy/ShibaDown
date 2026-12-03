@@ -11,10 +11,10 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $testParent = Join-Path $repoRoot 'build\wechat-release-tests'
-if (!$Installer) { $Installer = Join-Path $repoRoot 'build\wechat-installer\ClipGoChannels-1.0.0-Windows-x64-TestSetup.exe' }
+if (!$Installer) { $Installer = Join-Path $repoRoot 'build\wechat-installer\ShibaDownChannels-1.0.0-Windows-x64-TestSetup.exe' }
 $Installer = (Resolve-Path -LiteralPath $Installer).Path
 $buildInfo = Get-Content -LiteralPath ($Installer + '.build.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-if ($buildInfo.test_mode -ne $true -or $buildInfo.product -ne 'ClipGoChannels') {
+if ($buildInfo.test_mode -ne $true -or $buildInfo.product -ne 'ShibaDownChannels') {
     throw 'Only an installer compiled with -TestMode may be tested automatically.'
 }
 if ((Get-FileHash -LiteralPath $Installer -Algorithm SHA256).Hash.ToLowerInvariant() -ne $buildInfo.installer_sha256) {
@@ -23,7 +23,7 @@ if ((Get-FileHash -LiteralPath $Installer -Algorithm SHA256).Hash.ToLowerInvaria
 if (!$Payload) { $Payload = $buildInfo.payload }
 $Payload = (Resolve-Path -LiteralPath $Payload).Path.TrimEnd('\')
 $testRoot = Join-Path $testParent ([guid]::NewGuid().ToString('N'))
-$app = Join-Path $testRoot '中文 空格 & ClipGo'
+$app = Join-Path $testRoot '中文 空格 & ShibaDown'
 $checks = New-Object 'System.Collections.Generic.List[string]'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $report = [ordered]@{ status = 'running'; version = $buildInfo.version; checks = @(); error = ''; diagnostic = $null }
@@ -57,7 +57,7 @@ function Get-ExternalState {
     foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32.RegistryView]::Registry64)) {
         $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $view)
         try {
-            foreach ($path in @('Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGoChannels',
+            foreach ($path in @('Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDownChannels',
                     'Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}')) {
                 $key = $base.OpenSubKey($path, $false)
                 try {
@@ -74,10 +74,10 @@ function Get-ExternalState {
         } finally { $base.Dispose() }
     }
     $knownFiles = @(
-        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ClipGo 视频号.lnk'),
-        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ClipGo 视频号\ClipGo 视频号.lnk'),
-        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ClipGo 视频号\卸载.lnk'),
-        (Join-Path $env:LOCALAPPDATA 'ClipGoChannels\last-web-state.json')
+        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ShibaDown 视频号.lnk'),
+        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ShibaDown 视频号\ShibaDown 视频号.lnk'),
+        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ShibaDown 视频号\卸载.lnk'),
+        (Join-Path $env:LOCALAPPDATA 'ShibaDownChannels\last-web-state.json')
     )
     foreach ($path in $knownFiles) {
         $values[$path] = if (Test-Path -LiteralPath $path -PathType Leaf) {
@@ -101,7 +101,7 @@ function Run-OwnedProcess([string]$Executable, [string]$Arguments, [int]$Seconds
 
 function Assert-PayloadHashes {
     $manifest = Get-Content -LiteralPath (Join-Path $app 'package-manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-    Assert-Check ($manifest.product -eq 'ClipGoChannels' -and $manifest.version -eq $buildInfo.version) 'Installed package identity and version match'
+    Assert-Check ($manifest.product -eq 'ShibaDownChannels' -and $manifest.version -eq $buildInfo.version) 'Installed package identity and version match'
     Assert-Check ($manifest.files.Count -eq $buildInfo.file_count) 'Installed manifest has every payload file'
     foreach ($directory in @(Get-ChildItem -LiteralPath $Payload -Directory -Recurse -Force)) {
         $relative = $directory.FullName.Substring($Payload.Length + 1)
@@ -152,7 +152,7 @@ try {
     $asset = Join-Path $app '_internal\web_assets\app.js'
     [IO.File]::AppendAllText($asset, "`r`n/* locked upgrade sentinel */`r`n", $utf8)
     $lockedAssetHash = (Get-FileHash -LiteralPath $asset).Hash
-    $held = [IO.File]::Open((Join-Path $app 'ClipGoChannels.exe'), [IO.FileMode]::Open,
+    $held = [IO.File]::Open((Join-Path $app 'ShibaDownChannels.exe'), [IO.FileMode]::Open,
                           [IO.FileAccess]::Read, [IO.FileShare]::None)
     try {
         $code = Run-OwnedProcess $Installer ("/S /D=" + $app) $WaitSeconds
@@ -165,7 +165,7 @@ try {
     Assert-Check ((Get-FileHash -LiteralPath $personal).Hash -eq $personalHash) 'Reinstall preserves user-created files'
 
     $diagnosticPath = Join-Path $testRoot 'web-diagnostic.json'
-    $code = Run-OwnedProcess (Join-Path $app 'ClipGoChannels.exe') ('--diagnose-web "' + $diagnosticPath + '"') $WaitSeconds
+    $code = Run-OwnedProcess (Join-Path $app 'ShibaDownChannels.exe') ('--diagnose-web "' + $diagnosticPath + '"') $WaitSeconds
     Assert-Check ($code -eq 0) 'Installed application finishes its hidden HTML diagnostic'
     $diagnostic = Get-Content -LiteralPath $diagnosticPath -Raw -Encoding UTF8 | ConvertFrom-Json
     Assert-Check ($diagnostic.page_loaded -eq $true -and $diagnostic.frontend_errors -eq 0) 'Installed WebView2 page and JavaScript load successfully'

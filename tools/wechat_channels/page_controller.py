@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 
-BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ClipGoChannels' / 'page-embedding'
+BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ShibaDownChannels' / 'page-embedding'
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 PROXY_KEYS = ('ProxyEnable', 'AutoConfigURL')
 _CERTIFICATE_LOCK = threading.RLock()
@@ -47,7 +47,7 @@ def _certificate_guard():
             function.argtypes = (ctypes.c_void_p,)
             function.restype = ctypes.c_int
         identity = hashlib.sha256(str(BASE.resolve()).casefold().encode()).hexdigest()
-        handle = kernel32.CreateMutexW(None, False, 'Local\\ClipGoPageCertificate-' + identity)
+        handle = kernel32.CreateMutexW(None, False, 'Local\\ShibaDownPageCertificate-' + identity)
         if not handle:
             raise PageSetupError('无法准备页内按钮证书恢复锁。')
         acquired = False
@@ -345,7 +345,7 @@ def _recover_session(journal_path=None, expected_token=None):
     if (applied['ProxyEnable'] != {'exists': True, 'kind': 4, 'value': 0}
             or parsed.scheme != 'http' or parsed.hostname != '127.0.0.1'
             or not parsed.port or parsed.username or parsed.password or parsed.query or parsed.fragment
-            or parsed.path != f'/__clipgo/{token}/proxy.pac'):
+            or parsed.path != f'/__shibadown/{token}/proxy.pac'):
         raise PageSetupError('页内按钮网络恢复目标无效。')
     # Restore networking first, even if certificate cleanup needs another retry.
     restore_proxy(WindowsProxySettings(), before, applied)
@@ -476,7 +476,7 @@ class PageController:
             with socket.socket() as reservation:
                 reservation.bind(('127.0.0.1', 0))
                 port = reservation.getsockname()[1]
-            pac = f'http://127.0.0.1:{port}/__clipgo/{self._token}/proxy.pac'
+            pac = f'http://127.0.0.1:{port}/__shibadown/{self._token}/proxy.pac'
             applied = {'ProxyEnable': {'exists': True, 'kind': 4, 'value': 0},
                        'AutoConfigURL': {'exists': True, 'kind': 1, 'value': pac}}
             journal = {'version': 2, 'token': self._token, 'before': before, 'applied': applied,
@@ -536,7 +536,7 @@ class PageController:
                 self._on_state({'state': 'enabled', 'message': '已开启，请重新打开微信视频号页面'})
                 self._watcher = threading.Thread(target=self._watch,
                     args=(self._process, self._stop, self._token, self._status_path),
-                    daemon=True, name='ClipGo page monitor')
+                    daemon=True, name='ShibaDown page monitor')
                 self._watcher.start()
             except subprocess.TimeoutExpired as exc:
                 self.stop()

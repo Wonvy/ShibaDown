@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Native Messaging test client: talks to clipgo_host.py exactly like Edge/Chrome do.
+Native Messaging test client: talks to shibadown_host.py exactly like Edge/Chrome do.
 
 Usage:
     python3 tools/nm_client.py <host_executable> '[delay_s, message]' ...
@@ -10,17 +10,17 @@ The pipe stays open until every download id has a done / error / cancelled reply
 (or 30 s pass), then it's closed, which makes the host exit.
 
 Examples:
-    python3 tools/nm_client.py host/clipgo_host.py '[0, {"action": "ping", "rid": 1}]'
+    python3 tools/nm_client.py host/shibadown_host.py '[0, {"action": "ping", "rid": 1}]'
 
-    python3 tools/nm_client.py "$HOME/Library/Application Support/ClipGo/clipgo_host.py" \
+    python3 tools/nm_client.py "$HOME/Library/Application Support/ShibaDown/shibadown_host.py" \
         '[0, {"action": "download", "id": "t1", "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw", "quality": "1080"}]'
 
     # Start a download and cancel it after 2 s
-    python3 tools/nm_client.py host/clipgo_host.py \
+    python3 tools/nm_client.py host/shibadown_host.py \
         '[0, {"action": "download", "id": "t1", "url": "https://youtu.be/aqz-KE-bpKQ"}]' \
         '[2, {"action": "cancel", "id": "t1"}]'
 
-On Windows pass the .bat launcher, e.g. "%LOCALAPPDATA%\\ClipGo\\clipgo_host.bat".
+On Windows pass the .bat launcher, e.g. "%LOCALAPPDATA%\\ShibaDown\\shibadown_host.bat".
 """
 import json
 import struct

@@ -16,7 +16,7 @@ try {
     $g.FillRectangle($gradient, $rect)
     $g.FillEllipse($accent, -80, 190, 260, 260)
     $g.DrawImage($icon, 26, 32, 52, 52)
-    $g.DrawString('ClipGo', $title, $white, 24, 100)
+    $g.DrawString('ShibaDown', $title, $white, 24, 100)
     $g.DrawString("YOUR VIDEOS.`nYOUR DEVICE.", $small, $muted, 26, 138)
     $g.DrawString("LOCAL SETUP`nChrome / Edge", $small, $white, 26, 261)
     $bitmap.Save($Output, [Drawing.Imaging.ImageFormat]::Bmp)

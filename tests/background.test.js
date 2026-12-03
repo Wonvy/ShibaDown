@@ -63,12 +63,12 @@ async function background({ settings = {}, cookies = {}, cookieError = null, sav
       onMessage: event(),
       onInstalled: event(),
       sendNativeMessage(name, message, callback) {
-        assert.equal(name, "com.clipgo.host");
+        assert.equal(name, "com.shibadown.host");
         nativeRequests.push(clone(message));
         callback(clone(nativeReply));
       },
       connectNative(name) {
-        assert.equal(name, "com.clipgo.host");
+        assert.equal(name, "com.shibadown.host");
         const port = {
           onMessage: event(), onDisconnect: event(), messages: [], disconnected: false,
           postMessage(message) { this.messages.push(clone(message)); },
@@ -127,7 +127,7 @@ async function background({ settings = {}, cookies = {}, cookieError = null, sav
   return {
     state, writes, cookieQueries, cookieFilters, ports, menus, chrome, nativeRequests, tabRequests, notifications, createdTabs, closedTabs,
     mutedTabs,
-    common: context.CLIPGO,
+    common: context.SHIBADOWN,
     async send(message) {
       return new Promise((resolve) => {
         const asyncReply = chrome.runtime.onMessage.listeners[0](message, {}, (reply) => resolve(clone(reply)));
@@ -225,9 +225,9 @@ test("new platforms pass canonical video URLs and only the relevant browser cook
 });
 
 test("loading legacy tasks repairs matching paths and derives readable titles without inventing missing text", async () => {
-  const broken = "C:\\Downloads\\ClipGo\\旧乱码\uFFFD [BV1VSxr63ENv].mp4";
-  const repaired = "C:\\Downloads\\ClipGo\\正确的中文标题 🎬 [BV1VSxr63ENv].mp4";
-  const unresolved = "C:\\Downloads\\ClipGo\\无法找回\uFFFD [missing].mp4";
+  const broken = "C:\\Downloads\\ShibaDown\\旧乱码\uFFFD [BV1VSxr63ENv].mp4";
+  const repaired = "C:\\Downloads\\ShibaDown\\正确的中文标题 🎬 [BV1VSxr63ENv].mp4";
+  const unresolved = "C:\\Downloads\\ShibaDown\\无法找回\uFFFD [missing].mp4";
   const fallbackUrl = "https://www.douyin.com/video/6961737553342991651";
   const app = await background({
     savedTasks: [
@@ -255,7 +255,7 @@ test("legacy tasks still load and fall back to their URL when the helper cannot 
   const url = "https://v.qq.com/x/page/q326831cny0.html";
   const app = await background({
     savedTasks: [{ id: "legacy", status: "done", title: "旧标题\uFFFD", files: ["C:\\Downloads\\坏路径\uFFFD [id].mp4"], url }],
-    nativeReply: { type: "error", message: "未检测到 ClipGo 本地助手" },
+    nativeReply: { type: "error", message: "未检测到 ShibaDown 本地助手" },
   });
   assert.equal(app.state.tasks.length, 1);
   assert.equal(app.common.taskTitle(app.state.tasks[0]), url);
@@ -400,8 +400,8 @@ test("both context menus cover Bilibili videos and X status variants without mat
   const app = await background();
   app.chrome.runtime.onInstalled.emit();
   assert.equal(app.menus.length, 2);
-  const linkMenu = app.menus.find((menu) => menu.id === "clipgo-link");
-  const pageMenu = app.menus.find((menu) => menu.id === "clipgo-page");
+  const linkMenu = app.menus.find((menu) => menu.id === "shibadown-link");
+  const pageMenu = app.menus.find((menu) => menu.id === "shibadown-page");
   for (const patterns of [linkMenu.targetUrlPatterns, pageMenu.documentUrlPatterns]) {
     for (const url of [
       "https://www.bilibili.com/video/BV1bK411W797?p=2", "https://b23.tv/yZZOjOg",
@@ -418,8 +418,8 @@ test("both context menus cover Bilibili videos and X status variants without mat
 test("page context menus cover feed players while link menus remain scoped to video links", async () => {
   const app = await background();
   app.chrome.runtime.onInstalled.emit();
-  const linkMenu = app.menus.find((menu) => menu.id === "clipgo-link");
-  const pageMenu = app.menus.find((menu) => menu.id === "clipgo-page");
+  const linkMenu = app.menus.find((menu) => menu.id === "shibadown-link");
+  const pageMenu = app.menus.find((menu) => menu.id === "shibadown-page");
   for (const patterns of [linkMenu.targetUrlPatterns, pageMenu.documentUrlPatterns]) {
     for (const url of [
       "https://www.xiaohongshu.com/discovery/item/674051740000000007027a15?xsec_token=abc",
@@ -438,7 +438,7 @@ test("page context menus cover feed players while link menus remain scoped to vi
 
 test("page context download uses the currently visible video and title on a feed", async () => {
   const app = await background({ currentVideo: { url: "https://www.douyin.com/video/6961737553342991651", title: "当前正在看的视频" } });
-  await app.clickContext({ menuItemId: "clipgo-page", pageUrl: "https://www.douyin.com/" }, { id: 7, url: "https://www.douyin.com/" });
+  await app.clickContext({ menuItemId: "shibadown-page", pageUrl: "https://www.douyin.com/" }, { id: 7, url: "https://www.douyin.com/" });
   assert.deepEqual(app.tabRequests[0], { id: 7, message: { cmd: "currentVideo" } });
   assert.equal(app.ports[0].messages[0].url, "https://www.douyin.com/video/6961737553342991651");
   assert.equal(app.state.tasks[0].title, "当前正在看的视频");
@@ -446,12 +446,12 @@ test("page context download uses the currently visible video and title on a feed
 
 test("context downloads preserve the clicked link or use the page URL if no content listener exists", async () => {
   const linkApp = await background({ currentVideo: { url: "https://www.douyin.com/video/999" } });
-  await linkApp.clickContext({ menuItemId: "clipgo-link", linkUrl: "https://www.douyin.com/video/6961737553342991651" }, { id: 7 });
+  await linkApp.clickContext({ menuItemId: "shibadown-link", linkUrl: "https://www.douyin.com/video/6961737553342991651" }, { id: 7 });
   assert.deepEqual(linkApp.tabRequests, [{ id: 7, message: { cmd: "currentVideo", url: "https://www.douyin.com/video/6961737553342991651" } }]);
   assert.equal(linkApp.ports[0].messages[0].url, "https://www.douyin.com/video/6961737553342991651");
 
   const pageApp = await background({ currentVideoError: new Error("No content listener") });
-  await pageApp.clickContext({ menuItemId: "clipgo-page", pageUrl: "https://v.qq.com/x/page/q326831cny0.html" }, { id: 8 });
+  await pageApp.clickContext({ menuItemId: "shibadown-page", pageUrl: "https://v.qq.com/x/page/q326831cny0.html" }, { id: 8 });
   assert.equal(pageApp.ports[0].messages[0].url, "https://v.qq.com/x/page/q326831cny0.html");
 });
 
@@ -654,7 +654,7 @@ test("two simultaneous preparations clean up independently when only one is canc
 test("Tencent trial-only results never report a successful full download", async () => {
   const app = await background();
   const job = await app.send({ cmd: "download", url: "https://v.qq.com/x/page/l4102ber3ei.html" });
-  app.native({ type: "error", id: job.id, message: "CLIPGO_TENCENT_PREVIEW: 209 of 1421 seconds" });
+  app.native({ type: "error", id: job.id, message: "SHIBADOWN_TENCENT_PREVIEW: 209 of 1421 seconds" });
   assert.equal(app.state.tasks[0].status, "error");
   assert.match(app.state.tasks[0].error, /试看片段/);
   assert.deepEqual(app.notifications, []);
@@ -662,7 +662,7 @@ test("Tencent trial-only results never report a successful full download", async
 
 test("a feed without an identifiable current video reports an error instead of starting a download", async () => {
   const app = await background({ currentVideo: { url: "https://example.com/unsupported", title: "无效内容" } });
-  await app.clickContext({ menuItemId: "clipgo-page", pageUrl: "https://www.douyin.com/" }, { id: 9 });
+  await app.clickContext({ menuItemId: "shibadown-page", pageUrl: "https://www.douyin.com/" }, { id: 9 });
   assert.deepEqual(app.ports, []);
   assert.deepEqual(app.state.tasks, []);
   assert.equal(app.notifications.length, 1);

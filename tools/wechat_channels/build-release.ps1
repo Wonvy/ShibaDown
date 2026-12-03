@@ -4,7 +4,7 @@ $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $releaseBuild = Join-Path $repoRoot 'build\wechat-release'
 $envRoot = Join-Path $repoRoot 'build\wechat-release-venv'
 $pythonExe = Join-Path $envRoot 'Scripts\python.exe'
-$packageRoot = Join-Path $repoRoot 'dist\ClipGoChannels-Release'
+$packageRoot = Join-Path $repoRoot 'dist\ShibaDownChannels-Release'
 New-Item -ItemType Directory -Force -Path $releaseBuild | Out-Null
 if (-not (Test-Path -LiteralPath $pythonExe)) {
     & py -3.12 -m venv $envRoot
@@ -21,10 +21,10 @@ $exclude = @('mitmproxy_windows','mitmproxy_linux','mitmproxy_macos','tkinter',
     'wechat_channels.app','wechat_channels.view','wechat_channels.cards',
     'playwright','pytest','IPython','numpy','pandas','matplotlib','PyQt5','PyQt6','PySide2','PySide6',
     'setuptools','packaging','_distutils_hack')
-$options = @('--noconfirm','--windowed','--onedir','--name','ClipGoChannels',
+$options = @('--noconfirm','--windowed','--onedir','--name','ShibaDownChannels',
     '--distpath',(Join-Path $releaseBuild 'dist'),'--workpath',(Join-Path $releaseBuild 'pyinstaller'),
     '--specpath',$releaseBuild,'--paths',(Join-Path $repoRoot 'tools'),
-    '--icon',(Join-Path $releaseBuild 'ClipGoChannels.ico'),
+    '--icon',(Join-Path $releaseBuild 'ShibaDownChannels.ico'),
     '--version-file',(Join-Path $releaseBuild 'version.txt'),
     '--additional-hooks-dir',(Join-Path $releaseBuild 'hooks'),
     '--collect-data','webview','--collect-binaries','webview',
@@ -41,7 +41,7 @@ $options += (Join-Path $PSScriptRoot 'release.py')
 if ($LASTEXITCODE) { throw 'Release application packaging failed.' }
 # Only replace this generated payload, never the developer's running build.
 $resolvedPayload = [IO.Path]::GetFullPath($packageRoot)
-$allowedPayload = [IO.Path]::GetFullPath((Join-Path $repoRoot 'dist\ClipGoChannels-Release'))
+$allowedPayload = [IO.Path]::GetFullPath((Join-Path $repoRoot 'dist\ShibaDownChannels-Release'))
 if ($resolvedPayload -ne $allowedPayload -or -not $resolvedPayload.StartsWith($repoRoot+'\',[StringComparison]::OrdinalIgnoreCase)) {
     throw 'Unexpected release payload path'
 }
@@ -49,7 +49,7 @@ if (Test-Path -LiteralPath $resolvedPayload) {
     if ((Get-Item -LiteralPath $resolvedPayload).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked release payload' }
     Remove-Item -LiteralPath $resolvedPayload -Recurse -Force
 }
-Copy-Item -LiteralPath (Join-Path $releaseBuild 'dist\ClipGoChannels') -Destination $resolvedPayload -Recurse
+Copy-Item -LiteralPath (Join-Path $releaseBuild 'dist\ShibaDownChannels') -Destination $resolvedPayload -Recurse
 # Keep pywebview's SDK directories intact: its Windows renderer resolves all
 # loader directories during startup, even when only the x64 loader is used.
 & $pythonExe (Join-Path $PSScriptRoot 'release_assets.py') notices --version $Version --target $resolvedPayload

@@ -37,9 +37,9 @@ _PUBLIC_ASSET_NAMES = {
     'flow': re.compile(r'virtual_svg-icons-register\.publish(?:\.[A-Za-z0-9_-]{4,64})?\.js\Z'),
     'index': re.compile(r'index\.publish(?:\.[A-Za-z0-9_-]{4,64})?\.js\Z'),
 }
-_HOOK_MARKERS = {'track_hooks': 'globalThis.__clipgoPage.track(',
-                 'wrap_hooks': 'globalThis.__clipgoPage.wrap(',
-                 'detail_hooks': 'globalThis.__clipgoPage.detail('}
+_HOOK_MARKERS = {'track_hooks': 'globalThis.__shibadownPage.track(',
+                 'wrap_hooks': 'globalThis.__shibadownPage.wrap(',
+                 'detail_hooks': 'globalThis.__shibadownPage.detail('}
 
 
 def validate_config(config):
@@ -143,7 +143,7 @@ class PageProxy:
     def __init__(self, config, *, html_rewriter=None, script_rewriter=None,
                  bridge_request=None, script_path=None):
         self.config = validate_config(config)
-        self.base_path = '/__clipgo/' + self.config['token']
+        self.base_path = '/__shibadown/' + self.config['token']
         self.html_rewriter = html_rewriter
         self.script_rewriter = script_rewriter
         self.bridge_request = bridge_request or self._bridge_request
@@ -256,7 +256,7 @@ class PageProxy:
             if url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port == self.config['listen_port']:
                 return 'pac' if url.path == self.base_path + '/proxy.pac' and not url.query else 'local-denied'
             if url.scheme == 'https' and url.hostname == CHANNELS_HOST and url.port in (None, 443):
-                if url.path.startswith('/__clipgo/'):
+                if url.path.startswith('/__shibadown/'):
                     if not url.path.startswith(self.base_path + '/'):
                         return 'denied'
                     suffix = url.path[len(self.base_path) + 1:]
@@ -280,7 +280,7 @@ class PageProxy:
             except ValueError:
                 pass
             return
-        flow.metadata['clipgo_owned'] = True
+        flow.metadata['shibadown_owned'] = True
         # Our browser sends small, non-compressed JSON with a Content-Length.
         # Reject an unbounded body before mitmproxy can buffer or forward it.
         if flow.request.method in ('POST', 'PUT', 'PATCH'):
@@ -289,14 +289,14 @@ class PageProxy:
             except ValueError:
                 size = -1
             if not 0 <= size <= MAX_MESSAGE_BYTES or flow.request.headers.get('transfer-encoding'):
-                flow.metadata['clipgo_rejected'] = True
+                flow.metadata['shibadown_rejected'] = True
                 flow.kill()
 
     async def request(self, flow):
         route = self._route(flow.request)
-        if route is None or flow.metadata.get('clipgo_rejected'):
+        if route is None or flow.metadata.get('shibadown_rejected'):
             return
-        flow.metadata['clipgo_owned'] = True
+        flow.metadata['shibadown_owned'] = True
         req = flow.request
         if route == 'pac':
             if req.method not in ('GET', 'HEAD'):
@@ -363,7 +363,7 @@ class PageProxy:
             elif route == 'download':
                 self.state['download_requests'] += 1
         except Exception:
-            flow.response = _json_response(503, ok=False, message='ClipGo 暂时无法连接，请重新打开工具。')
+            flow.response = _json_response(503, ok=False, message='ShibaDown 暂时无法连接，请重新打开工具。')
             self.state['bridge_failures'] += 1
             self.state['last_error'] = 'bridge_unavailable'
         self._save()
@@ -372,7 +372,7 @@ class PageProxy:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
         req = urllib.request.Request(self.config['bridge_url'] + '/' + endpoint,
             data=body if method == 'POST' else None, method=method,
-            headers={'X-ClipGo-Secret': self.config['bridge_secret'],
+            headers={'X-ShibaDown-Secret': self.config['bridge_secret'],
                      'Content-Type': 'application/json', 'Accept-Encoding': 'identity'})
         try:
             response = opener.open(req, timeout=5)
@@ -385,7 +385,7 @@ class PageProxy:
             return raw
 
     def responseheaders(self, flow):
-        if flow.response is None or flow.metadata.get('clipgo_owned'):
+        if flow.response is None or flow.metadata.get('shibadown_owned'):
             return
         response = flow.response
         response.stream = True
@@ -422,13 +422,13 @@ class PageProxy:
             self.state['skipped_large'] += 1
             self._save()
             return
-        flow.metadata['clipgo_rewrite'] = kind
+        flow.metadata['shibadown_rewrite'] = kind
         response.stream = False
         self._save()
 
     def response(self, flow):
-        kind = flow.metadata.pop('clipgo_rewrite', None)
-        if kind is None or flow.response is None or flow.metadata.get('clipgo_owned'):
+        kind = flow.metadata.pop('shibadown_rewrite', None)
+        if kind is None or flow.response is None or flow.metadata.get('shibadown_owned'):
             return
         text = _bounded_text(flow.response)
         if text is None:

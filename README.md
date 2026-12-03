@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="extension/icons/icon128.png" width="96" alt="ClipGo">
+<img src="extension/icons/icon128.png" width="96" alt="ShibaDown">
 
-# ClipGo
+# ShibaDown
 
 **A browser extension that saves online videos as MP4 in one click**
 
@@ -12,16 +12,16 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
 
 **English** | [简体中文](README.zh-CN.md)
 
-[Download for Windows](https://github.com/Wonvy/ClipGo/releases/latest) · [Support page](https://wonvy.github.io/ClipGo/) · [Report an issue](https://github.com/Wonvy/ClipGo/issues) · [Developer docs (Chinese)](docs/DEVELOPMENT.md)
+[Download for Windows](https://github.com/Wonvy/ShibaDown/releases/latest) · [Support page](https://wonvy.github.io/ShibaDown/) · [Report an issue](https://github.com/Wonvy/ShibaDown/issues) · [Developer docs (Chinese)](docs/DEVELOPMENT.md)
 
 </div>
 
 <p align="center">
-  <img src="docs/images/showcase-en.png" width="860" alt="ClipGo interface preview">
+  <img src="docs/images/showcase-en.png" width="860" alt="ShibaDown interface preview">
 </p>
 
 > [!NOTE]
-> Only download content you are authorized to save. ClipGo does not bypass DRM or access restrictions. Available quality depends on the source and on your account's viewing access.
+> Only download content you are authorized to save. ShibaDown does not bypass DRM or access restrictions. Available quality depends on the source and on your account's viewing access.
 
 ---
 
@@ -44,7 +44,7 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
     <td width="40%" valign="top">
       <b>Extension popup</b><br>
       <sub>Paste a link, choose quality, manage tasks and settings</sub><br><br>
-      <img src="docs/images/popup-en.png" alt="ClipGo extension popup">
+      <img src="docs/images/popup-en.png" alt="ShibaDown extension popup">
     </td>
   </tr>
 </table>
@@ -70,16 +70,16 @@ Microsoft Edge / Google Chrome · Windows 10/11 · macOS
 ## How it works
 
 ```
-┌────────── Browser (Edge / Chrome) ──────────┐          ┌────────── Local: ClipGo helper ──────────┐
+┌────────── Browser (Edge / Chrome) ──────────┐          ┌────────── Local: ShibaDown helper ──────────┐
 │                                             │  Native  │                                          │
-│  "MP4" page button ─┐                       │ Messaging│  clipgo_host.py                          │
+│  "MP4" page button ─┐                       │ Messaging│  shibadown_host.py                          │
 │  Context menu ──────┼─► background.js ──────┼──────────┼─► yt-dlp  downloads video and audio      │
 │  Popup ─────────────┘   task list/progress  │          │   ffmpeg  merges into MP4                │
 │                                             │          │   deno    handles YouTube JS challenges  │
 └─────────────────────────────────────────────┘          └──────────────────────────────────────────┘
 ```
 
-High-quality video on YouTube and similar sites is delivered as separate, signed audio and video streams, which a browser extension alone cannot download reliably. ClipGo is therefore split into two parts:
+High-quality video on YouTube and similar sites is delivered as separate, signed audio and video streams, which a browser extension alone cannot download reliably. ShibaDown is therefore split into two parts:
 
 | Part | Role |
 |---|---|
@@ -94,24 +94,24 @@ They talk over the browser's [Native Messaging](https://developer.chrome.com/doc
 
 ### Windows: offline installer (recommended)
 
-1. Download `ClipGo-1.3.0-Windows-x64-Setup.exe` from [Releases](https://github.com/Wonvy/ClipGo/releases/latest). If you installed the extension from the Chrome or Edge store, download `ClipGo-1.3.0-Chrome-Edge-Windows-x64-Setup.exe` instead
+1. Download `ShibaDown-1.3.0-Windows-x64-Setup.exe` from [Releases](https://github.com/Wonvy/ShibaDown/releases/latest). If you installed the extension from the Chrome or Edge store, download `ShibaDown-1.3.0-Chrome-Edge-Windows-x64-Setup.exe` instead
 2. Run it, pick a language and install. Python, yt-dlp, FFmpeg, FFprobe and Deno are bundled: **no admin rights and no extra downloads needed**
 3. When setup finishes, the Setup Guide opens. Follow it to turn on Developer mode in Chrome or Edge and load the extension folder
-4. Open ClipGo. When **"● Helper ready"** appears in the top-right, you're done. Refresh any video pages that were already open
+4. Open ShibaDown. When **"● Helper ready"** appears in the top-right, you're done. Refresh any video pages that were already open
 
-- Installed to `%LOCALAPPDATA%\ClipGo`; keep this folder
-- Reopen the guide anytime from **ClipGo Setup Guide** in the Start menu
+- Installed to `%LOCALAPPDATA%\ShibaDown`; keep this folder
+- Reopen the guide anytime from **ShibaDown Setup Guide** in the Start menu
 - The installer is currently unsigned; verify it with the SHA-256 on the Releases page
 
 ### macOS
 
-Open Terminal and run (adjust the path to where you put ClipGo):
+Open Terminal and run (adjust the path to where you put ShibaDown):
 
 ```bash
-bash ~/Downloads/ClipGo/host/install-mac.sh
+bash ~/Downloads/ShibaDown/host/install-mac.sh
 ```
 
-- Installs to `~/Library/Application Support/ClipGo` and downloads about 150 MB of components (yt-dlp, FFmpeg, Deno)
+- Installs to `~/Library/Application Support/ShibaDown` and downloads about 150 MB of components (yt-dlp, FFmpeg, Deno)
 - Uses the system Python 3; if it's missing, run `xcode-select --install` first
 - Supports Apple silicon (arm64) and Intel (x86_64)
 
@@ -120,7 +120,7 @@ Then [load the browser extension](#load-the-browser-extension).
 ### From source (Windows / macOS)
 
 ```bash
-git clone https://github.com/Wonvy/ClipGo.git
+git clone https://github.com/Wonvy/ShibaDown.git
 ```
 
 Then install the local helper:
@@ -132,9 +132,9 @@ Then install the local helper:
 
 1. Open the extensions page: `edge://extensions` in Edge or `chrome://extensions` in Chrome
 2. Turn on **Developer mode** (left sidebar in Edge, top-right in Chrome)
-3. Click **Load unpacked** and choose the **`extension`** folder inside ClipGo
+3. Click **Load unpacked** and choose the **`extension`** folder inside ShibaDown
 4. Check that the extension ID is `mnhnajpalaecohikjibocdeamfmnpena`
-5. Click the puzzle icon in the toolbar and pin ClipGo
+5. Click the puzzle icon in the toolbar and pin ShibaDown
 
 > [!TIP]
 > The extension ID is fixed by the `key` in `manifest.json`, so it is the same on every computer and browser. The helper only accepts connections from this ID (and the store edition IDs).
@@ -148,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 - Requires [NSIS](https://nsis.sourceforge.io/); runtime versions and SHA256 hashes are pinned in `packaging/windows/runtime-lock.json`
 - Output goes to `dist/` and contains no local settings, cookies or download history
-- Add `-LocalSetup` to build `ClipGo-1.3.0-Local-Windows-x64-Setup.exe` without overwriting the store-companion helper installer
+- Add `-LocalSetup` to build `ShibaDown-1.3.0-Local-Windows-x64-Setup.exe` without overwriting the store-companion helper installer
 
 </details>
 
@@ -170,18 +170,18 @@ Hover over a video **thumbnail** or a **playing player** and an **"⬇ MP4"** bu
 
 ### Option 2: the popup
 
-1. On a video page, click the ClipGo icon in the toolbar; the link is filled in automatically. You can also paste a video link or share text that contains one
+1. On a video page, click the ShibaDown icon in the toolbar; the link is filled in automatically. You can also paste a video link or share text that contains one
 2. Choose a quality and click **"Download MP4"**
 3. The **Downloads** list shows progress, with **Cancel**, **Retry** and **Show in folder**
 
 ### Option 3: the context menu
 
-- Right-click a video **link** → "Download this video with ClipGo (MP4)" (on Instagram feeds, right-click the post's timestamp)
-- Right-click a video **page** → "Download the current video with ClipGo (MP4)"
+- Right-click a video **link** → "Download this video with ShibaDown (MP4)" (on Instagram feeds, right-click the post's timestamp)
+- Right-click a video **page** → "Download the current video with ShibaDown (MP4)"
 
 ### Where files are saved
 
-By default to **`Downloads/ClipGo`** (`~/Downloads/ClipGo`), named `Video title [video ID].mp4`. You can change this in Settings.
+By default to **`Downloads/ShibaDown`** (`~/Downloads/ShibaDown`), named `Video title [video ID].mp4`. You can change this in Settings.
 
 ---
 
@@ -209,11 +209,11 @@ When you paste a Douyin `/video/ID` link or retry an old task, you don't need to
 
 ## Settings
 
-Open the ClipGo popup and expand **Settings** at the bottom:
+Open the ShibaDown popup and expand **Settings** at the bottom:
 
 | Setting | Description | Default |
 |---|---|---|
-| Save location | "Change" opens the system folder picker | `Downloads/ClipGo` |
+| Save location | "Change" opens the system folder picker | `Downloads/ShibaDown` |
 | Quick download button on pages | Show the "MP4" button on thumbnails and players | On |
 | Use your YouTube sign-in | For age-restricted or members-only videos, or "confirm you're not a bot" prompts | Off |
 | Notify when downloads finish | Shows a system notification; click it to reveal the file | On |
@@ -240,7 +240,7 @@ If a video doesn't reach the selected resolution, the best available quality is 
 <details>
 <summary><b>"Helper disconnected" / "Not installed"</b></summary>
 
-The helper isn't installed, or the extension wasn't reloaded after installing. Run the installer again, then click ClipGo's reload button on the extensions page.
+The helper isn't installed, or the extension wasn't reloaded after installing. Run the installer again, then click ShibaDown's reload button on the extensions page.
 </details>
 
 <details>
@@ -252,13 +252,13 @@ The extension ID isn't `mnhnajpalaecohikjibocdeamfmnpena`. Make sure the `key` f
 <details>
 <summary><b>Sign-in required (Instagram / Bilibili / X / Xiaohongshu / TikTok / Douyin)</b></summary>
 
-Sign in to the site in the **same browser**, check that your account can play the video, then retry. ClipGo hands the site's sign-in cookies to the helper in a temporary file that is deleted as soon as the download ends. For Xiaohongshu, copy the full share link again. If requests are rate-limited (e.g. Bilibili 412 / 429), wait a moment and retry.
+Sign in to the site in the **same browser**, check that your account can play the video, then retry. ShibaDown hands the site's sign-in cookies to the helper in a temporary file that is deleted as soon as the download ends. For Xiaohongshu, copy the full share link again. If requests are rate-limited (e.g. Bilibili 412 / 429), wait a moment and retry.
 </details>
 
 <details>
 <summary><b>Tencent Video says you don't have access, or the video is protected</b></summary>
 
-Make sure your account can play the video. ClipGo checks whether the returned video is only a preview clip and reports an error rather than saving an incomplete file. DRM and unknown encryption methods are not supported, and signing in doesn't guarantee every members-only video can be downloaded.
+Make sure your account can play the video. ShibaDown checks whether the returned video is only a preview clip and reports an error rather than saving an incomplete file. DRM and unknown encryption methods are not supported, and signing in doesn't guarantee every members-only video can be downloaded.
 </details>
 
 <details>
@@ -294,24 +294,24 @@ The helper uses your system network settings. If you reach video sites through a
 
 Check the helper log `host.log`:
 
-- Windows: `%LOCALAPPDATA%\ClipGo\host.log`
-- macOS: `~/Library/Application Support/ClipGo/host.log`
+- Windows: `%LOCALAPPDATA%\ShibaDown\host.log`
+- macOS: `~/Library/Application Support/ShibaDown/host.log`
 </details>
 
 ---
 
 ## Updating and uninstalling
 
-**Update**: run the new installer, or `git pull` and run the install script again (this also updates yt-dlp). Then reload ClipGo on the extensions page and refresh open video pages. Finish downloads and close the browser before updating.
+**Update**: run the new installer, or `git pull` and run the install script again (this also updates yt-dlp). Then reload ShibaDown on the extensions page and refresh open video pages. Finish downloads and close the browser before updating.
 
 **Update yt-dlp only**: click "Update yt-dlp" in the extension's Settings.
 
 **Uninstall**:
 
-- Windows installer: uninstall ClipGo from Settings → Apps → Installed apps
+- Windows installer: uninstall ShibaDown from Settings → Apps → Installed apps
 - Windows from source: double-click `host\uninstall-windows.bat`
 - macOS: `bash host/uninstall-mac.sh`
-- Finally, remove ClipGo on the extensions page
+- Finally, remove ShibaDown on the extensions page
 
 Uninstalling does not delete videos you've downloaded.
 
@@ -332,7 +332,7 @@ See the [tool's README (Chinese)](tools/wechat_channels/README.md).
 ## Project structure
 
 ```
-ClipGo/
+ShibaDown/
 ├── extension/          Browser extension (Manifest V3, Edge / Chrome)
 │   ├── manifest.json   Extension config (includes the key that fixes the ID)
 │   ├── background.js   Tasks, helper messaging, context menu, notifications
@@ -341,7 +341,7 @@ ClipGo/
 │   ├── douyin-*.js     Douyin media parsing
 │   ├── popup.*         Toolbar popup
 │   └── _locales/       Five interface languages
-├── host/               Local helper (clipgo_host.py) and install / uninstall scripts
+├── host/               Local helper (shibadown_host.py) and install / uninstall scripts
 ├── i18n/               Source strings for the UI
 ├── packaging/          Windows / macOS / WeChat Channels installer builds
 ├── store/              Store listing material and screenshot preview
@@ -366,4 +366,4 @@ To contribute, read the **[developer docs](docs/DEVELOPMENT.md)** (Chinese).
 - [FFmpeg](https://ffmpeg.org/): audio/video merging (Windows builds from [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds), macOS builds from [martin-riedl.de](https://ffmpeg.martin-riedl.de/))
 - [Deno](https://deno.com/): JavaScript runtime yt-dlp needs for YouTube
 
-Third-party licenses: [`packaging/windows/THIRD-PARTY-NOTICES.txt`](packaging/windows/THIRD-PARTY-NOTICES.txt). Privacy policy: [wonvy.github.io/ClipGo/privacy-policy.html](https://wonvy.github.io/ClipGo/privacy-policy.html).
+Third-party licenses: [`packaging/windows/THIRD-PARTY-NOTICES.txt`](packaging/windows/THIRD-PARTY-NOTICES.txt). Privacy policy: [wonvy.github.io/ShibaDown/privacy-policy.html](https://wonvy.github.io/ShibaDown/privacy-policy.html).

@@ -17,17 +17,17 @@ $buildRoot = Join-Path $repoRoot 'build\wechat-installer'
 $stage = Join-Path $buildRoot $(if ($TestMode) { 'test' } else { 'release' })
 $utf8 = New-Object System.Text.UTF8Encoding $false
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version must contain three numeric components.' }
-if (!$Payload) { $Payload = Join-Path $repoRoot 'dist\ClipGoChannels-Release' }
+if (!$Payload) { $Payload = Join-Path $repoRoot 'dist\ShibaDownChannels-Release' }
 $Payload = (Resolve-Path -LiteralPath $Payload).Path.TrimEnd('\')
 if (!$WebView2Bootstrapper) {
     $WebView2Bootstrapper = Join-Path $repoRoot 'build\wechat-release\cache\MicrosoftEdgeWebview2Setup.exe'
 }
 $WebView2Bootstrapper = (Resolve-Path -LiteralPath $WebView2Bootstrapper).Path
 if (!$Output) {
-    $Output = if ($TestMode) { Join-Path $buildRoot "ClipGoChannels-$Version-Windows-x64-TestSetup.exe" }
-              else { Join-Path $repoRoot "dist\ClipGoChannels-$Version-Windows-x64-Setup.exe" }
+    $Output = if ($TestMode) { Join-Path $buildRoot "ShibaDownChannels-$Version-Windows-x64-TestSetup.exe" }
+              else { Join-Path $repoRoot "dist\ShibaDownChannels-$Version-Windows-x64-Setup.exe" }
 }
-if (!$Icon) { $Icon = Join-Path $repoRoot 'build\wechat-release\ClipGoChannels.ico' }
+if (!$Icon) { $Icon = Join-Path $repoRoot 'build\wechat-release\ShibaDownChannels.ico' }
 $Output = [IO.Path]::GetFullPath($Output)
 New-Item -ItemType Directory -Force -Path $stage, ([IO.Path]::GetDirectoryName($Output)) | Out-Null
 
@@ -49,7 +49,7 @@ $runtimeLock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'runtime-lock.j
 if ($bootstrapHash -ne $runtimeLock.webview2.sha256.ToLowerInvariant()) {
     throw 'The WebView2 bootstrapper hash does not match runtime-lock.json.'
 }
-$required = @('ClipGoChannels.exe', '_internal\web_assets\index.html',
+$required = @('ShibaDownChannels.exe', '_internal\web_assets\index.html',
               '_internal\web_assets\app.js', '_internal\web_assets\app.css')
 foreach ($relative in $required) {
     if (!(Test-Path -LiteralPath (Join-Path $Payload $relative) -PathType Leaf)) {
@@ -78,7 +78,7 @@ foreach ($file in $files) {
         sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() })
 }
 $manifestPath = Join-Path $stage 'package-manifest.json'
-$manifest = [ordered]@{ product = 'ClipGoChannels'; version = $Version; files = @($manifestFiles.ToArray()) }
+$manifest = [ordered]@{ product = 'ShibaDownChannels'; version = $Version; files = @($manifestFiles.ToArray()) }
 [IO.File]::WriteAllText($manifestPath, ($manifest | ConvertTo-Json -Depth 5), $utf8)
 
 function Escape-Nsis([string]$Value) {
@@ -104,7 +104,7 @@ foreach ($file in $files) {
 $include.Add('!macroend')
 $include.Add('!macro UninstallPayload')
 foreach ($entry in $manifestFiles) {
-    if ($entry.path -ne 'ClipGoChannels.exe') {
+    if ($entry.path -ne 'ShibaDownChannels.exe') {
         $include.Add('  Delete "$INSTDIR\' + (Escape-Nsis $entry.path) + '"')
     }
 }
@@ -130,7 +130,7 @@ if (Test-Path -LiteralPath $Icon -PathType Leaf) { $compilerOptions += '/DICON='
 if ($LASTEXITCODE -ne 0) { throw "NSIS compilation failed with exit code $LASTEXITCODE." }
 $installerHash = (Get-FileHash -LiteralPath $Output -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText($Output + '.sha256', "$installerHash  $([IO.Path]::GetFileName($Output))`r`n", $utf8)
-$buildInfo = [ordered]@{ product = 'ClipGoChannels'; version = $Version; test_mode = [bool]$TestMode
+$buildInfo = [ordered]@{ product = 'ShibaDownChannels'; version = $Version; test_mode = [bool]$TestMode
     installer_sha256 = $installerHash; payload = $Payload; file_count = $files.Count
     payload_manifest = $manifestPath; webview2_sha256 = $bootstrapHash }
 [IO.File]::WriteAllText($Output + '.build.json', ($buildInfo | ConvertTo-Json -Depth 4), $utf8)

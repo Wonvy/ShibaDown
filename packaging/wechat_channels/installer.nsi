@@ -10,8 +10,8 @@ Unicode true
 !ifndef VERSION
   !error "Use build-installer.ps1 to build this installer."
 !endif
-!define APPID "ClipGoChannels"
-!define APPNAME "ClipGo 视频号"
+!define APPID "ShibaDownChannels"
+!define APPNAME "ShibaDown 视频号"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
 !define WEBVIEW_GUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 !include "${PAYLOAD_INCLUDE}"
@@ -32,7 +32,7 @@ VIAddVersionKey /LANG=2052 "ProductName" "${APPNAME}"
 VIAddVersionKey /LANG=2052 "FileDescription" "${APPNAME} 安装程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "ClipGo contributors"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "ShibaDown contributors"
 
 Var RuntimeInstalled
 Var RuntimeVersion
@@ -55,7 +55,7 @@ ReserveFile "${WEBVIEW_BOOTSTRAPPER}"
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "$(FinishTitle)"
 !define MUI_FINISHPAGE_TEXT "$(FinishText)"
-!define MUI_FINISHPAGE_RUN "$INSTDIR\ClipGoChannels.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\ShibaDownChannels.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "$(LaunchApp)"
 !define MUI_FINISHPAGE_RUN_NOTCHECKED
 !insertmacro MUI_PAGE_FINISH
@@ -64,15 +64,15 @@ ReserveFile "${WEBVIEW_BOOTSTRAPPER}"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
-LangString WelcomeTitle ${LANG_ENGLISH} "Install ClipGo Channels ${VERSION}"
+LangString WelcomeTitle ${LANG_ENGLISH} "Install ShibaDown Channels ${VERSION}"
 LangString WelcomeTitle ${LANG_SIMPCHINESE} "安装 ${APPNAME} ${VERSION}"
-LangString WelcomeText ${LANG_ENGLISH} "Save videos you have opened in WeChat. This installs for your Windows account only.$\r$\n$\r$\nPython and application files are included. An internet connection is needed only if Microsoft Edge WebView2 Runtime is missing.$\r$\n$\r$\nClose ClipGo Channels before upgrading. Downloaded videos are kept when uninstalling."
+LangString WelcomeText ${LANG_ENGLISH} "Save videos you have opened in WeChat. This installs for your Windows account only.$\r$\n$\r$\nPython and application files are included. An internet connection is needed only if Microsoft Edge WebView2 Runtime is missing.$\r$\n$\r$\nClose ShibaDown Channels before upgrading. Downloaded videos are kept when uninstalling."
 LangString WelcomeText ${LANG_SIMPCHINESE} "保存你在微信中打开的视频。本软件仅为当前 Windows 用户安装。$\r$\n$\r$\n已包含 Python 和应用文件；如果电脑缺少 Microsoft Edge WebView2 运行时，安装该组件时需要联网。$\r$\n$\r$\n升级前请关闭视频号助手。卸载不会删除已下载的视频。"
-LangString FinishTitle ${LANG_ENGLISH} "ClipGo Channels is installed"
+LangString FinishTitle ${LANG_ENGLISH} "ShibaDown Channels is installed"
 LangString FinishTitle ${LANG_SIMPCHINESE} "${APPNAME} 已安装"
-LangString FinishText ${LANG_ENGLISH} "Open WeChat and play a Channels video, then open ClipGo Channels. The list refreshes automatically.$\r$\n$\r$\nThis installer does not change WeChat, network proxy or HTTPS certificates."
+LangString FinishText ${LANG_ENGLISH} "Open WeChat and play a Channels video, then open ShibaDown Channels. The list refreshes automatically.$\r$\n$\r$\nThis installer does not change WeChat, network proxy or HTTPS certificates."
 LangString FinishText ${LANG_SIMPCHINESE} "在微信中播放视频号视频，然后打开视频号助手；列表会自动刷新。$\r$\n$\r$\n本安装程序不会修改微信、网络代理或 HTTPS 证书。"
-LangString LaunchApp ${LANG_ENGLISH} "Open ClipGo Channels"
+LangString LaunchApp ${LANG_ENGLISH} "Open ShibaDown Channels"
 LangString LaunchApp ${LANG_SIMPCHINESE} "打开${APPNAME}"
 LangString MainComponent ${LANG_ENGLISH} "Application files (required)"
 LangString MainComponent ${LANG_SIMPCHINESE} "应用文件（必需）"
@@ -86,7 +86,7 @@ LangString NeedsWebView ${LANG_ENGLISH} "Microsoft Edge WebView2 Runtime is miss
 LangString NeedsWebView ${LANG_SIMPCHINESE} "电脑缺少 Microsoft Edge WebView2 运行时。接下来将通过微软安装程序下载并安装，需要联网。是否继续？"
 LangString WebViewFailed ${LANG_ENGLISH} "WebView2 Runtime could not be installed. Check your internet connection or install the Evergreen Runtime from https://developer.microsoft.com/microsoft-edge/webview2 and try again. Application files have not been installed."
 LangString WebViewFailed ${LANG_SIMPCHINESE} "WebView2 运行时未能安装。请检查网络，或从 https://developer.microsoft.com/microsoft-edge/webview2 安装 Evergreen 运行时后重试。尚未安装应用文件。"
-LangString CloseApp ${LANG_ENGLISH} "Please close ClipGo Channels and try again. The application file is in use or the selected folder is not writable."
+LangString CloseApp ${LANG_ENGLISH} "Please close ShibaDown Channels and try again. The application file is in use or the selected folder is not writable."
 LangString CloseApp ${LANG_SIMPCHINESE} "请先关闭视频号助手后重试。应用文件正在使用中，或所选文件夹不可写。"
 LangString InstallingRuntime ${LANG_ENGLISH} "Installing Microsoft Edge WebView2 Runtime..."
 LangString InstallingRuntime ${LANG_SIMPCHINESE} "正在安装 Microsoft Edge WebView2 运行时…"
@@ -143,10 +143,10 @@ Function EnsureWebView
 FunctionEnd
 
 Function CheckApplicationClosed
-  IfFileExists "$INSTDIR\ClipGoChannels.exe" 0 app_not_installed
+  IfFileExists "$INSTDIR\ShibaDownChannels.exe" 0 app_not_installed
   ; OPEN_EXISTING and no truncation: request exclusive write access without
   ; changing a byte, before copying any DLL or other application file.
-  System::Call 'kernel32::CreateFileW(w "$INSTDIR\ClipGoChannels.exe", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p.r0'
+  System::Call 'kernel32::CreateFileW(w "$INSTDIR\ShibaDownChannels.exe", i 0x40000000, i 0, p 0, i 3, i 0, p 0) p.r0'
   ${If} $0 == -1
     MessageBox MB_ICONSTOP "$(CloseApp)" /SD IDOK
     SetErrorLevel 1
@@ -195,13 +195,13 @@ Section "$(MainComponent)" Main
   WriteINIStr "$INSTDIR\installer-info.ini" "Installer" "Version" "${VERSION}"
   !ifndef TEST_MODE
     CreateDirectory "$SMPROGRAMS\${APPNAME}"
-    CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\ClipGoChannels.exe"
+    CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\ShibaDownChannels.exe"
     CreateShortcut "$SMPROGRAMS\${APPNAME}\卸载.lnk" "$INSTDIR\Uninstall.exe"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "${APPNAME}"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "ClipGo contributors"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "ShibaDown contributors"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\ClipGoChannels.exe"
+    WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\ShibaDownChannels.exe"
     WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
     WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
     WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" ${PAYLOAD_SIZE_KB}
@@ -213,7 +213,7 @@ SectionEnd
 
 Section /o "$(DesktopComponent)" Desktop
   !ifndef TEST_MODE
-    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\ClipGoChannels.exe"
+    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\ShibaDownChannels.exe"
   !endif
 SectionEnd
 
@@ -226,7 +226,7 @@ FunctionEnd
 Section "Uninstall"
   ; Check the running EXE first; never partially remove a live application.
   ClearErrors
-  Delete "$INSTDIR\ClipGoChannels.exe"
+  Delete "$INSTDIR\ShibaDownChannels.exe"
   ${If} ${Errors}
     MessageBox MB_ICONSTOP "$(CloseApp)" /SD IDOK
     SetErrorLevel 1

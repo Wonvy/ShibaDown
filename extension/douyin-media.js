@@ -130,5 +130,5 @@
     return [...records.values()];
   }
 
-  globalThis.CLIPGO_DOUYIN = Object.freeze({ parse });
+  globalThis.SHIBADOWN_DOUYIN = Object.freeze({ parse });
 })();

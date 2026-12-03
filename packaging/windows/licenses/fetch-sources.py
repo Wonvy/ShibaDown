@@ -25,7 +25,7 @@ def fetch_archive(item, target):
         raise RuntimeError(f"Destination already exists; review it before retrying: {target}")
     partial = target.with_name(target.name + ".partial")
     digest = hashlib.sha256()
-    request = urllib.request.Request(item["url"], headers={"User-Agent": "ClipGo-source-fetcher"})
+    request = urllib.request.Request(item["url"], headers={"User-Agent": "ShibaDown-source-fetcher"})
     with urllib.request.urlopen(request, timeout=120) as response, partial.open("xb") as output:
         while chunk := response.read(1024 * 1024):
             output.write(chunk)

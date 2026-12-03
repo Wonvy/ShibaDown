@@ -11,7 +11,7 @@ const locales = ["zh_CN", "zh_TW", "en", "ja", "ko"];
 function common(getMessage) {
   const context = vm.createContext({ URL, ...(getMessage ? { chrome: { i18n: { getMessage } } } : {}) });
   vm.runInContext(source, context);
-  return context.CLIPGO;
+  return context.SHIBADOWN;
 }
 
 function translated(locale) {
@@ -51,7 +51,7 @@ test("every common/background message has five translations with matching positi
 
 test("common and background translation calls all have catalog entries", () => {
   const background = readFileSync(path.join(__dirname, "../extension/background.js"), "utf8");
-  for (const match of (source + background).matchAll(/(?:this|CLIPGO)\.t\("([^"]+)"/g)) {
+  for (const match of (source + background).matchAll(/(?:this|SHIBADOWN)\.t\("([^"]+)"/g)) {
     assert.ok(messages[match[1]], match[1]);
   }
 });

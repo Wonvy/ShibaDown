@@ -15,7 +15,7 @@ from wechat_channels.page_injection import rewrite_html, rewrite_script
 
 EDGE = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 SCRIPT = (ROOT / 'tools/wechat_channels/page_assets/embed.js').read_text(encoding='utf-8')
-BASE = '/__clipgo/' + 'b' * 40
+BASE = '/__shibadown/' + 'b' * 40
 CDN = 'https://res.wx.qq.com/assets/connect.publish.js'
 
 
@@ -76,9 +76,9 @@ class PageFrontendTests(unittest.TestCase):
 
     def open(self):
         self.page.goto('https://channels.weixin.qq.com/web/pages/home')
-        self.page.wait_for_function('!!window.__clipgoPage')
+        self.page.wait_for_function('!!window.__shibadownPage')
         self.page.clock.run_for(400)
-        self.page.wait_for_function('window.__clipgoPage.diagnostics().connected')
+        self.page.wait_for_function('window.__shibadownPage.diagnostics().connected')
 
     def tearDown(self):
         try:self.assertEqual(self.errors,[])
@@ -86,35 +86,35 @@ class PageFrontendTests(unittest.TestCase):
 
     def test_purple_real_toolbar_button_downloads_exact_selected_feed(self):
         self.open()
-        button=self.page.get_by_role('button',name='ClipGo 下载')
+        button=self.page.get_by_role('button',name='ShibaDown 下载')
         self.assertEqual(button.count(),1)
         self.assertEqual(button.evaluate('(node)=>getComputedStyle(node).color'),'rgb(139, 92, 246)')
         self.assertGreaterEqual(float(button.evaluate('(node)=>parseFloat(getComputedStyle(node).fontSize)')),12)
         self.assertEqual(button.evaluate('(node)=>node.parentElement.className'),'actions')
         button.click()
-        self.page.wait_for_function('document.querySelector(".clipgo-page-download span").textContent!=="下载"')
+        self.page.wait_for_function('document.querySelector(".shibadown-page-download span").textContent!=="下载"')
         self.assertEqual(self.downloads[0]['feed']['id'],'video-a')
         self.assertEqual(self.downloads[0]['feed']['objectDesc']['media'][0]['decodeKey'],'18446744073709551615')
         self.job={'state':'done','id':'job-one','message':'已保存'}
         self.page.clock.run_for(1600)
-        self.page.wait_for_function('document.querySelector("#clipgo-page-toast").textContent==="已保存"')
+        self.page.wait_for_function('document.querySelector("#shibadown-page-toast").textContent==="已保存"')
 
     def test_navigation_preserves_receiver_and_result_and_changes_download_snapshot(self):
         self.open()
         outcome=self.page.evaluate('''()=>{const marker={value:3};const result=nav.goToNextFlowFeed(marker);return {same:result===marker,receiver:window.receiver===nav};}''')
         self.assertEqual(outcome,{'same':True,'receiver':True})
-        self.page.get_by_role('button',name='ClipGo 下载').click()
-        self.page.wait_for_function('document.querySelector(".clipgo-page-download").disabled')
+        self.page.get_by_role('button',name='ShibaDown 下载').click()
+        self.page.wait_for_function('document.querySelector(".shibadown-page-download").disabled')
         self.assertEqual(self.downloads[0]['feed']['id'],'video-b')
 
     def test_async_wrapper_preserves_promise_and_rejections(self):
         self.open()
         outcome=self.page.evaluate('''async()=>{
           const promise=Promise.resolve(7), fn=()=>promise;
-          const wrapped=__clipgoPage.wrap(fn,()=>f,"test");
+          const wrapped=__shibadownPage.wrap(fn,()=>f,"test");
           const same=wrapped()===promise;
           const failed=Promise.reject(new Error("expected"));
-          const rejecting=__clipgoPage.wrap(()=>failed,()=>f,"test");
+          const rejecting=__shibadownPage.wrap(()=>failed,()=>f,"test");
           const rejected=rejecting();
           let message;try{await rejected;}catch(error){message=error.message;}
           return {same,rejectionSame:rejected===failed,message};
@@ -125,43 +125,43 @@ class PageFrontendTests(unittest.TestCase):
         self.open()
         self.page.evaluate('document.querySelector(".actions").innerHTML="<button class=\\"click-box op-item\\">分享</button>"')
         self.page.clock.run_for(100)
-        self.assertEqual(self.page.locator('.clipgo-page-download').count(),1)
+        self.assertEqual(self.page.locator('.shibadown-page-download').count(),1)
         self.page.evaluate('document.querySelector(".actions").append(document.createElement("span"))')
         self.page.clock.run_for(100)
-        self.assertEqual(self.page.locator('.clipgo-page-download').count(),1)
+        self.assertEqual(self.page.locator('.shibadown-page-download').count(),1)
 
     def test_sidebar_is_in_page_and_moves_into_late_toolbar(self):
         self.body='<main class="slides-scroll"></main>'
         self.open()
         self.page.clock.run_for(3100)
-        self.assertEqual(self.page.locator('body > .clipgo-page-sidebar').count(),1)
+        self.assertEqual(self.page.locator('body > .shibadown-page-sidebar').count(),1)
         self.page.evaluate('document.querySelector("main").innerHTML="<section class=slides-item><div class=actions><button class=\\"click-box op-item\\">喜欢</button></div></section>"')
         self.page.clock.run_for(100)
-        self.assertEqual(self.page.locator('.clipgo-page-sidebar').count(),0)
-        self.assertEqual(self.page.locator('.actions > .clipgo-page-download').count(),1)
+        self.assertEqual(self.page.locator('.shibadown-page-sidebar').count(),0)
+        self.assertEqual(self.page.locator('.actions > .shibadown-page-download').count(),1)
 
     def test_ambiguous_initial_flows_do_not_guess_current(self):
         self.script=self.script.replace('feeds:[],currentFeedIndex:0','feeds:'+json.dumps([self.b])+',currentFeedIndex:0')
         self.open()
-        self.assertFalse(self.page.evaluate('__clipgoPage.diagnostics().active'))
-        self.assertTrue(self.page.get_by_role('button',name='ClipGo 下载').is_disabled())
+        self.assertFalse(self.page.evaluate('__shibadownPage.diagnostics().active'))
+        self.assertTrue(self.page.get_by_role('button',name='ShibaDown 下载').is_disabled())
         self.page.evaluate('nav.loadLocalPlaylist(1)')
-        self.assertTrue(self.page.evaluate('__clipgoPage.diagnostics().active'))
+        self.assertTrue(self.page.evaluate('__shibadownPage.diagnostics().active'))
 
     def test_unsafe_number_decode_key_is_not_stringified(self):
         self.a['objectDesc']['media'][0]['decodeKey']=18446744073709551615
         self.script=self.script.replace(json.dumps([feed('video-a','第一条 <img src=x onerror=alert(1)>'),self.b]),json.dumps([self.a,self.b]))
         self.open()
-        self.page.get_by_role('button',name='ClipGo 下载').click()
-        self.page.wait_for_function('document.querySelector(".clipgo-page-download").disabled')
+        self.page.get_by_role('button',name='ShibaDown 下载').click()
+        self.page.wait_for_function('document.querySelector(".shibadown-page-download").disabled')
         self.assertNotIn('decodeKey',self.downloads[0]['feed']['objectDesc']['media'][0])
 
     def test_legacy_media_origin_uses_the_official_https_mapping(self):
         self.script=self.script.replace('https://finder.video.qq.com/stodownload?encfilekey=video-a',
                                         "http://wxapp.tc.qq.com/stodownload?encfilekey=video-a&raw=%2f+'==")
         self.open()
-        self.page.get_by_role('button',name='ClipGo 下载').click()
-        self.page.wait_for_function('document.querySelector(".clipgo-page-download").disabled')
+        self.page.get_by_role('button',name='ShibaDown 下载').click()
+        self.page.wait_for_function('document.querySelector(".shibadown-page-download").disabled')
         media=self.downloads[0]['feed']['objectDesc']['media'][0]
         self.assertEqual(media['url'],"https://finder.video.qq.com/stodownload?encfilekey=video-a&raw=%2f+'==")
         self.assertEqual(media['urlToken'],'&token=test')

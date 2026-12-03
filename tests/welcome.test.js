@@ -14,7 +14,7 @@ const escapeHtml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;
 const unescapeHtml = value => value.replaceAll('&quot;', '"').replaceAll('&gt;', '>').replaceAll('&lt;', '<').replaceAll('&amp;', '&');
 
 function guide(language = 'en', options = {}) {
-  const installedPath = options.path || 'C:\\ClipGo\\extension';
+  const installedPath = options.path || 'C:\\ShibaDown\\extension';
   const html = source.replace('{{EXTENSION_PATH}}', escapeHtml(installedPath));
   const elements = [];
   const ids = new Map();
@@ -89,7 +89,7 @@ test('regional browser languages select the expected translation', () => {
 });
 
 test('switching languages never changes or executes a Chinese path with HTML-sensitive characters', async () => {
-  const installedPath = 'C:\\测试 & 空格\\"ClipGo" <folder>\\extension';
+  const installedPath = 'C:\\测试 & 空格\\"ShibaDown" <folder>\\extension';
   const ui = guide('en', { path: installedPath });
   const button = ui.elements.find(element => element.dataset.copyTarget === 'extension-path');
   for (const locale of locales) {

@@ -85,7 +85,7 @@ class CertificatePreferenceTests(unittest.TestCase):
         self.before = {'ProxyEnable': {'exists': False}, 'AutoConfigURL': {'exists': False}}
         self.applied = {'ProxyEnable': {'exists': True, 'kind': 4, 'value': 0},
                         'AutoConfigURL': {'exists': True, 'kind': 1,
-                                          'value': f'http://127.0.0.1:7777/__clipgo/{self.token}/proxy.pac'}}
+                                          'value': f'http://127.0.0.1:7777/__shibadown/{self.token}/proxy.pac'}}
         self.settings = FakeSettings(self.applied)
         self.stack.enter_context(patch.object(page_controller, 'WindowsProxySettings', return_value=self.settings))
 

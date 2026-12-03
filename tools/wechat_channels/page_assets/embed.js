@@ -1,10 +1,10 @@
 (() => {
   'use strict';
-  if (window.__clipgoPage) return;
+  if (window.__shibadownPage) return;
   const script = document.currentScript;
-  const config = window.__clipgoPageConfig || {};
-  const base = script?.dataset.clipgoBase || config.basePath || config.base;
-  if (!/^\/__clipgo\/[A-Za-z0-9_-]{24,128}$/.test(base || '')) return;
+  const config = window.__shibadownPageConfig || {};
+  const base = script?.dataset.shibadownBase || config.basePath || config.base;
+  if (!/^\/__shibadown\/[A-Za-z0-9_-]{24,128}$/.test(base || '')) return;
   const sources = new Map();
   let current = null, currentKey = '', selectedSource = null, busy = false;
   let connection = true, ended = false, scheduled = false, fallback = false;
@@ -157,8 +157,8 @@
 
   function notice(message) {
     if(!document.body) return;
-    let toast=document.getElementById('clipgo-page-toast');
-    if(!toast) {toast=document.createElement('div');toast.id='clipgo-page-toast';toast.setAttribute('role','status');document.body.append(toast);}
+    let toast=document.getElementById('shibadown-page-toast');
+    if(!toast) {toast=document.createElement('div');toast.id='shibadown-page-toast';toast.setAttribute('role','status');document.body.append(toast);}
     toast.textContent=text(message,160);toast.hidden=false;
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;},4500);
   }
@@ -171,15 +171,15 @@
     busy=true;progress=null;render();
     try {
       const result=await request('download',{feed:snapshot});
-      if(!result.ok) {busy=false;notice(result.message || '暂时无法下载，请在 ClipGo 中查看');}
+      if(!result.ok) {busy=false;notice(result.message || '暂时无法下载，请在 ShibaDown 中查看');}
       else {downloadId=result.id || result.download?.id || null;notice('已开始下载');pollStatus();}
-    } catch {busy=false;connection=false;notice('请打开 ClipGo 并启用页内下载');}
+    } catch {busy=false;connection=false;notice('请打开 ShibaDown 并启用页内下载');}
     render();
   }
   function makeButton(sidebar=false) {
     const button=document.createElement('button');button.type='button';
-    button.className='clipgo-page-download'+(sidebar?' clipgo-page-sidebar':'');
-    button.setAttribute('aria-label','ClipGo 下载');
+    button.className='shibadown-page-download'+(sidebar?' shibadown-page-sidebar':'');
+    button.setAttribute('aria-label','ShibaDown 下载');
     button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>下载</span>';
     button.addEventListener('click',download);buttons.add(button);return button;
   }
@@ -189,12 +189,12 @@
       const label=busy?(progress==null?'下载中':`${progress}%`):'下载';
       if(button.lastElementChild.textContent!==label) button.lastElementChild.textContent=label;
       button.disabled=busy || !current || !connection;
-      button.title=!connection?'ClipGo 下载 · 请打开 ClipGo 并启用页内下载':!current?'ClipGo 下载 · 正在识别当前视频':busy?'ClipGo 下载 · 正在保存当前视频':'ClipGo 下载';
+      button.title=!connection?'ShibaDown 下载 · 请打开 ShibaDown 并启用页内下载':!current?'ShibaDown 下载 · 正在识别当前视频':busy?'ShibaDown 下载 · 正在保存当前视频':'ShibaDown 下载';
     }
   }
   function reportButtons() {
     const activeButtons=Array.from(buttons).filter(button=>button.isConnected);
-    const position=activeButtons.some(button=>!button.classList.contains('clipgo-page-sidebar'))?'toolbar':activeButtons.length?'sidebar':'none';
+    const position=activeButtons.some(button=>!button.classList.contains('shibadown-page-sidebar'))?'toolbar':activeButtons.length?'sidebar':'none';
     const candidateCount=Array.from(sources.keys()).filter(ref=>selected(ref)).length;
     const diagnostics={source_count:Math.min(32,sources.size),candidate_count:Math.min(32,candidateCount),
       selected_index_valid:!!(selectedSource && selected(selectedSource)) || candidateCount>0,
@@ -212,9 +212,9 @@
     let count=0;
     for(const parent of parents) {
       if(count++>=24) break;
-      if(!Array.from(parent.children).some(child=>child.classList?.contains('clipgo-page-download'))) parent.append(makeButton());
+      if(!Array.from(parent.children).some(child=>child.classList?.contains('shibadown-page-download'))) parent.append(makeButton());
     }
-    const sidebar=document.querySelector('.clipgo-page-sidebar');
+    const sidebar=document.querySelector('.shibadown-page-sidebar');
     if(parents.size && sidebar) sidebar.remove();
     else if(!parents.size && fallback && !sidebar) document.body.append(makeButton(true));
     render();reportButtons();
@@ -228,7 +228,7 @@
       if(busy && job && (!downloadId || !job.id || job.id===downloadId)) {
         const percent=Number(job.percent);progress=Number.isFinite(percent)?Math.max(0,Math.min(100,Math.floor(percent))):null;
         if(['done','error','cancelled','saved'].includes(job.state)) {
-          busy=false;notice(job.message || (['done','saved'].includes(job.state)?'视频已保存':'下载未完成，请在 ClipGo 中查看'));
+          busy=false;notice(job.message || (['done','saved'].includes(job.state)?'视频已保存':'下载未完成，请在 ShibaDown 中查看'));
         }
       }
     } catch {connection=false;}
@@ -236,9 +236,9 @@
   }
   const style=document.createElement('style');
   if(script?.nonce) style.nonce=script.nonce;
-  style.textContent=`.clipgo-page-download{box-sizing:border-box!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:#8b5cf6;font:12px/1.4 system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;flex-shrink:0}.clipgo-page-download svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.clipgo-page-download:hover:not(:disabled){background:rgba(139,92,246,.16)}.clipgo-page-download:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}.clipgo-page-download:disabled{opacity:.45;cursor:default}.clipgo-page-sidebar{position:fixed!important;right:20px;bottom:180px;z-index:2147482000;background:rgba(20,24,28,.92);border:1px solid #8b5cf6;box-shadow:0 4px 20px #0003;padding:10px 14px}.clipgo-page-sidebar:hover:not(:disabled){background:#302342}#clipgo-page-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);max-width:min(80vw,520px);padding:12px 18px;border-radius:10px;background:rgba(20,24,28,.94);color:white;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;z-index:2147482100;pointer-events:none;box-shadow:0 6px 24px #0003}#clipgo-page-toast[hidden]{display:none}`;
+  style.textContent=`.shibadown-page-download{box-sizing:border-box!important;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:transparent;color:#8b5cf6;font:12px/1.4 system-ui,"Microsoft YaHei",sans-serif;cursor:pointer;flex-shrink:0}.shibadown-page-download svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.shibadown-page-download:hover:not(:disabled){background:rgba(139,92,246,.16)}.shibadown-page-download:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}.shibadown-page-download:disabled{opacity:.45;cursor:default}.shibadown-page-sidebar{position:fixed!important;right:20px;bottom:180px;z-index:2147482000;background:rgba(20,24,28,.92);border:1px solid #8b5cf6;box-shadow:0 4px 20px #0003;padding:10px 14px}.shibadown-page-sidebar:hover:not(:disabled){background:#302342}#shibadown-page-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);max-width:min(80vw,520px);padding:12px 18px;border-radius:10px;background:rgba(20,24,28,.94);color:white;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif;z-index:2147482100;pointer-events:none;box-shadow:0 6px 24px #0003}#shibadown-page-toast[hidden]{display:none}`;
   (document.head || document.documentElement).append(style);
-  window.__clipgoPage={track,wrap,detail,refresh:refreshCurrent,diagnostics:()=>({buttons:Array.from(buttons).filter(b=>b.isConnected).length,active:!!current,connected:connection})};
+  window.__shibadownPage={track,wrap,detail,refresh:refreshCurrent,diagnostics:()=>({buttons:Array.from(buttons).filter(b=>b.isConnected).length,active:!!current,connected:connection})};
   const observer=new MutationObserver(schedule);
   function start() {
     observer.observe(document.body,{childList:true,subtree:true});mount();

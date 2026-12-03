@@ -33,7 +33,7 @@ foreach ($store in @('Chrome', 'Edge')) {
         Copy-Item -LiteralPath $file.FullName -Destination $target
     }
     [IO.File]::WriteAllText("$directory\manifest.json", ($manifest | ConvertTo-Json -Depth 20), $utf8)
-    $zip = Join-Path $dist "ClipGo-$version-$store.zip"
+    $zip = Join-Path $dist "ShibaDown-$version-$store.zip"
     if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
     [IO.Compression.ZipFile]::CreateFromDirectory($directory, $zip)
     $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()

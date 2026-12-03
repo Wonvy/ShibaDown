@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 SOURCE="$(cd "$(dirname "$0")" && pwd)"
-APP_DIR="$HOME/Library/Application Support/ClipGo"
+APP_DIR="$HOME/Library/Application Support/ShibaDown"
 finish() {
   result=$?
   if [[ $result -ne 0 ]]; then
@@ -25,5 +25,5 @@ printf '\n打开扩展页 → 开启开发者模式 → 加载已解压的扩展
 printf '选择文件夹时按 Command+Shift+G，输入上方路径。\n'
 printf 'Open extensions → Developer mode → Load unpacked.\n'
 printf 'In the folder picker press Command+Shift+G and enter the path above.\n'
-printf 'Already loaded? Reload ClipGo and refresh your video pages.\n'
+printf 'Already loaded? Reload ShibaDown and refresh your video pages.\n'
 /usr/bin/open "$APP_DIR/extension"

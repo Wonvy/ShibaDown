@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from wechat_channels.page_injection import rewrite_html, rewrite_script
 
-BASE = '/__clipgo/' + 'a' * 40
+BASE = '/__shibadown/' + 'a' * 40
 CDN = 'https://res.wx.qq.com/t/wx_fed/finder/web/js/connect.publish.js'
 
 
@@ -14,16 +14,16 @@ class PageInjectionTests(unittest.TestCase):
     def test_external_bootstrap_is_early_idempotent_and_nonce_aware(self):
         source = '<!doctype html><html><HEAD><script nonce="a&amp;b" src="https://res.wx.qq.com/a.js"></script></HEAD><body></body></html>'
         transformed = rewrite_html(source, {'basePath': BASE})
-        self.assertIn('data-clipgo-base="' + BASE + '"', transformed)
+        self.assertIn('data-shibadown-base="' + BASE + '"', transformed)
         self.assertIn('nonce="a&amp;b"', transformed)
         self.assertLess(transformed.index('/embed.js'), transformed.index('https://res.wx.qq.com'))
-        self.assertIn('_clipgo=', transformed)
-        self.assertNotIn('window.__clipgoPageConfig=', transformed)
+        self.assertIn('_shibadown=', transformed)
+        self.assertNotIn('window.__shibadownPageConfig=', transformed)
         self.assertIsNone(rewrite_html(transformed, {'base': BASE}))
 
     def test_invalid_config_or_missing_head_never_injects(self):
         self.assertIsNone(rewrite_html('<body>text</body>', {'base': BASE}))
-        for base in ('https://evil.test', '/__clipgo/short', BASE + '" onload="x'):
+        for base in ('https://evil.test', '/__shibadown/short', BASE + '" onload="x'):
             with self.assertRaises(ValueError):
                 rewrite_html('<head></head>', {'base': base})
 
@@ -32,8 +32,8 @@ class PageInjectionTests(unittest.TestCase):
         result = rewrite_html(source, {'base':BASE})
         self.assertIn('src="https://other.test/file.js"', result)
         self.assertIn('src="https://finder.video.qq.com/a.js"', result)
-        self.assertIn('src="/local.js?_clipgo=', result)
-        self.assertIn('href="https://res.wx.qq.com/pre.js?_clipgo=', result)
+        self.assertIn('src="/local.js?_shibadown=', result)
+        self.assertIn('href="https://res.wx.qq.com/pre.js?_shibadown=', result)
 
     def test_exact_aliases_hook_both_selected_sources(self):
         source = 'const x={flowTab:a,localFlowTab:b,goToNextFlowFeed:next,goToPrevFlowFeed:prev,loadLocalPlaylist:load};'
@@ -80,15 +80,15 @@ class PageInjectionTests(unittest.TestCase):
         source = '''class A{async finderGetCommentDetail(x){const s="}";const r=/}/;
           if(x){return {data:{object:x}}}return {data:{object:null}}}async other(){return 2}}'''
         result = rewrite_script(source, CDN)
-        self.assertIn('detail(__clipgoResult)', result)
+        self.assertIn('detail(__shibadownResult)', result)
         self.assertIn('async other(){return 2}', result)
         self.assertIn('if(x){return {data:{object:x}}}', result)
 
     def test_import_cache_propagation_is_scoped(self):
         source = 'import{a}from"./a.js";import("./b.js");const files=["js/c.js"];const video="https://finder.video.qq.com/clip.mp4";'
-        result = rewrite_script(source, CDN+'?_clipgo=123456abcdef')
+        result = rewrite_script(source, CDN+'?_shibadown=123456abcdef')
         for name in ('a.js','b.js','c.js'):
-            self.assertIn(name+'?_clipgo=123456abcdef', result)
+            self.assertIn(name+'?_shibadown=123456abcdef', result)
         self.assertIn('https://finder.video.qq.com/clip.mp4', result)
         self.assertIsNone(rewrite_script(source, CDN))
 

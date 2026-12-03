@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 """
-ClipGo native messaging host.
+ShibaDown native messaging host.
 
 Chrome / Edge launch this script through Native Messaging. Messages are
 JSON documents prefixed with a 4-byte length in native byte order.
@@ -44,18 +44,18 @@ if IS_WIN:
     msvcrt.setmode(sys.stdout.fileno(), os.O_BINARY)
 CONFIG_FILE = os.path.join(APP_DIR, "config.json")
 LOG_FILE = os.path.join(APP_DIR, "host.log")
-DEFAULT_DIR = os.path.expanduser("~/Downloads/ClipGo")
+DEFAULT_DIR = os.path.expanduser("~/Downloads/ShibaDown")
 
 ALLOWED_HOSTS = (
     "youtube.com", "youtu.be", "instagram.com", "bilibili.com", "b23.tv", "x.com", "twitter.com",
     "xiaohongshu.com", "xhslink.com", "tiktok.com", "douyin.com", "v.qq.com",
 )
 # Keep accepting the old unquoted protocol for compatibility with older tools.
-PROGRESS_TAG = "CLIPGO_P:"
-FILE_TAG = "CLIPGO_F:"
-PROGRESS_JSON_TAG = "CLIPGO_PJ:"
-FILE_JSON_TAG = "CLIPGO_FJ:"
-TITLE_JSON_TAG = "CLIPGO_TJ:"
+PROGRESS_TAG = "SHIBADOWN_P:"
+FILE_TAG = "SHIBADOWN_F:"
+PROGRESS_JSON_TAG = "SHIBADOWN_PJ:"
+FILE_JSON_TAG = "SHIBADOWN_FJ:"
+TITLE_JSON_TAG = "SHIBADOWN_TJ:"
 
 _out_lock = threading.Lock()
 _jobs = {}
@@ -145,7 +145,7 @@ def write_cookie_file(cookies):
     """Write browser cookies (chrome.cookies format) as a Netscape cookies.txt."""
     if not cookies:
         return None
-    fd, path = tempfile.mkstemp(prefix="clipgo_", suffix=".txt")
+    fd, path = tempfile.mkstemp(prefix="shibadown_", suffix=".txt")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write("# Netscape HTTP Cookie File\n")
         for c in cookies:
@@ -222,7 +222,7 @@ def douyin_media_info(page_url, media, title):
         formats.append({"url": primary, "ext": "mp4", "protocol": "https", "format_id": "page"})
     return {
         "id": match.group(1), "title": title.strip()[:1000] if isinstance(title, str) and title.strip() else "抖音视频 " + match.group(1),
-        "webpage_url": page_url, "extractor": "ClipGoDouyin", "extractor_key": "Generic",
+        "webpage_url": page_url, "extractor": "ShibaDownDouyin", "extractor_key": "Generic",
         "formats": formats, "http_headers": {"Referer": "https://www.douyin.com/"},
     }
 
@@ -275,7 +275,7 @@ def run_download(job_id, url, quality, cookies, media_info=None):
         cookie_file = write_cookie_file(cookies)
         out_dir = download_dir()
         if media_info:
-            fd, info_file = tempfile.mkstemp(prefix="clipgo_media_", suffix=".json")
+            fd, info_file = tempfile.mkstemp(prefix="shibadown_media_", suffix=".json")
             with os.fdopen(fd, "w", encoding="utf-8") as f:
                 json.dump(media_info, f, ensure_ascii=True)
         cmd = build_command(url, quality, cookie_file, out_dir, info_file)
@@ -421,14 +421,14 @@ def cancel_all():
 def folder_dialog_title(locale):
     locale = str(locale or "zh-CN").lower().replace("_", "-")
     if locale.startswith("ja"):
-        return "ClipGo のダウンロード先を選択"
+        return "ShibaDown のダウンロード先を選択"
     if locale.startswith("ko"):
-        return "ClipGo 다운로드 폴더 선택"
+        return "ShibaDown 다운로드 폴더 선택"
     if locale in ("zh-tw", "zh-hk", "zh-mo") or locale.startswith("zh-hant"):
-        return "選擇 ClipGo 下載資料夾"
+        return "選擇 ShibaDown 下載資料夾"
     if locale.startswith("zh"):
-        return "选择 ClipGo 下载文件夹"
-    return "Choose the ClipGo download folder"
+        return "选择 ShibaDown 下载文件夹"
+    return "Choose the ShibaDown download folder"
 
 
 def pick_folder_dialog(current, locale=None):
@@ -439,11 +439,11 @@ def pick_folder_dialog(current, locale=None):
             "Add-Type -AssemblyName System.Windows.Forms;"
             "$o=New-Object System.Windows.Forms.Form -Property @{TopMost=$true};"
             "$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
-            "$d.Description=$env:CLIPGO_DIALOG_TITLE;"
-            "$d.SelectedPath=$env:CLIPGO_CUR;"
+            "$d.Description=$env:SHIBADOWN_DIALOG_TITLE;"
+            "$d.SelectedPath=$env:SHIBADOWN_CUR;"
             "if($d.ShowDialog($o) -eq 'OK'){[Console]::Out.Write($d.SelectedPath)}"
         )
-        env = dict(os.environ, CLIPGO_CUR=current, CLIPGO_DIALOG_TITLE=title)
+        env = dict(os.environ, SHIBADOWN_CUR=current, SHIBADOWN_DIALOG_TITLE=title)
         out = subprocess.run(
             ["powershell.exe", "-NoProfile", "-STA", "-ExecutionPolicy", "Bypass", "-Command", ps],
             capture_output=True, env=env, creationflags=NO_WINDOW,
@@ -525,7 +525,7 @@ def update_ytdlp():
     # macOS: re-download the onedir build, strip quarantine (we were spawned by the
     # browser, so everything we write is quarantined), then swap it in.
     import shutil
-    work = tempfile.mkdtemp(prefix="clipgo_upd_", dir=BIN_DIR)
+    work = tempfile.mkdtemp(prefix="shibadown_upd_", dir=BIN_DIR)
     try:
         zip_path = os.path.join(work, "yt-dlp.zip")
         new_dir = os.path.join(work, "yt-dlp-mac")

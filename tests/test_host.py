@@ -11,7 +11,7 @@ from unittest.mock import Mock, patch
 
 
 spec = importlib.util.spec_from_file_location(
-    "clipgo_host", Path(__file__).resolve().parents[1] / "host" / "clipgo_host.py")
+    "shibadown_host", Path(__file__).resolve().parents[1] / "host" / "shibadown_host.py")
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
 
@@ -50,7 +50,7 @@ class HostDownloadTests(unittest.TestCase):
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), info)
             self.assertNotIn(url, cmd)
             self.assertNotIn(info["formats"][0]["url"], cmd)
-            return Mock(stdout=io.StringIO('CLIPGO_TJ:"中文视频"\nCLIPGO_FJ:"video.mp4"\n'), wait=Mock(return_value=0))
+            return Mock(stdout=io.StringIO('SHIBADOWN_TJ:"中文视频"\nSHIBADOWN_FJ:"video.mp4"\n'), wait=Mock(return_value=0))
 
         with tempfile.TemporaryDirectory() as directory, patch.object(host, "download_dir", return_value=directory), \
                 patch.object(host, "log"), patch.object(host, "send") as send, \
@@ -191,9 +191,9 @@ class HostDownloadTests(unittest.TestCase):
                     "name": "SESSDATA", "value": "test-only", "expirationDate": 2000000000}]
         proc = Mock()
         proc.stdout = io.StringIO(
-            "CLIPGO_P:100%|1MiB/s|00:00|示例视频 p02\n"
+            "SHIBADOWN_P:100%|1MiB/s|00:00|示例视频 p02\n"
             "[Merger] Merging formats into MP4\n"
-            "CLIPGO_F:example [BV1bK411W797_p2].mp4\n")
+            "SHIBADOWN_F:example [BV1bK411W797_p2].mp4\n")
         proc.wait.return_value = 0
         cookie_paths = []
 
@@ -228,7 +228,7 @@ encoding = sys.argv[sys.argv.index('--encoding') + 1] if '--encoding' in sys.arg
 title = '中文标题 · 分P二'
 output = Path.cwd() / (title + ' [BV1bK411W797_p2].mp4')
 output.write_bytes(b'fixture')
-messages = 'CLIPGO_P:100%|1MiB/s|00:00|' + title + '\\nCLIPGO_F:' + str(output) + '\\n'
+messages = 'SHIBADOWN_P:100%|1MiB/s|00:00|' + title + '\\nSHIBADOWN_F:' + str(output) + '\\n'
 sys.stdout.buffer.write(messages.encode(encoding, errors='replace'))
 """
         real_popen = host.subprocess.Popen

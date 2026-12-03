@@ -18,8 +18,8 @@ except ImportError:
     YoutubeDL = None
 
 if YoutubeDL:
-    path = Path(__file__).resolve().parents[1] / 'host/plugins/yt_dlp_plugins/extractor/clipgo_tencent.py'
-    spec = importlib.util.spec_from_file_location('clipgo_tencent_test', path)
+    path = Path(__file__).resolve().parents[1] / 'host/plugins/yt_dlp_plugins/extractor/shibadown_tencent.py'
+    spec = importlib.util.spec_from_file_location('shibadown_tencent_test', path)
     plugin = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(plugin)
 
@@ -43,7 +43,7 @@ def playlist(duration, *, end=True, key=None):
 class TencentPluginTests(unittest.TestCase):
     def setUp(self):
         self.ydl = YoutubeDL({'quiet': True, 'no_warnings': True}, auto_init=False)
-        self.ie = plugin._ClipGoVQQVideoIE(self.ydl)
+        self.ie = plugin._ShibaDownVQQVideoIE(self.ydl)
         self.requests = []
         self.expected_duration = 1421.12
         self.api_drm = 0
@@ -233,7 +233,7 @@ class TencentPluginTests(unittest.TestCase):
 
     def test_standard_aes128_preview_is_still_rejected_as_incomplete(self):
         self.manifests[MANIFEST_URL] = playlist(209.08, key='AES-128')
-        with self.assertRaisesRegex(ExtractorError, 'CLIPGO_TENCENT_PREVIEW.*209s of 1421s'):
+        with self.assertRaisesRegex(ExtractorError, 'SHIBADOWN_TENCENT_PREVIEW.*209s of 1421s'):
             self.extract()
 
     def test_drm_and_unsupported_key_declarations_remain_blocked(self):

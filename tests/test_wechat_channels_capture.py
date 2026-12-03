@@ -131,7 +131,7 @@ class CaptureTests(unittest.TestCase):
         unrelated = flow("chat.example", "https://chat.example/private")
         addon.responseheaders(unrelated)
         self.assertIs(unrelated.response.stream, True)
-        self.assertNotIn("clipgo_body", unrelated.metadata)
+        self.assertNotIn("shibadown_body", unrelated.metadata)
 
     def test_json_stream_passthrough_and_gzip_parse(self):
         addon = capture.ChannelsCapture()
@@ -142,7 +142,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(data.response.stream(body), body)
         addon.response(data)
         self.assertEqual(len(addon.state.items), 1)
-        self.assertNotIn("clipgo_body", data.metadata)
+        self.assertNotIn("shibadown_body", data.metadata)
 
     def test_body_limit_and_decompression_limit(self):
         addon = capture.ChannelsCapture()

@@ -1,18 +1,18 @@
-﻿# ClipGo 本地助手安装脚本 (Windows 10/11)
+﻿# ShibaDown 本地助手安装脚本 (Windows 10/11)
 # 双击 install-windows.bat 运行即可；加 --force 会重新下载 Python / ffmpeg / deno。
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $ExtId    = 'mnhnajpalaecohikjibocdeamfmnpena'
-$HostName = 'com.clipgo.host'
+$HostName = 'com.shibadown.host'
 $PyVer    = '3.12.10'
-$AppDir   = Join-Path $env:LOCALAPPDATA 'ClipGo'
+$AppDir   = Join-Path $env:LOCALAPPDATA 'ShibaDown'
 $Bin      = Join-Path $AppDir 'bin'
 $PyDir    = Join-Path $AppDir 'python'
 $Src      = $PSScriptRoot
 $Force    = $args -contains '--force'
-$Tmp      = Join-Path $env:TEMP ('clipgo_' + [guid]::NewGuid().ToString('N'))
+$Tmp      = Join-Path $env:TEMP ('shibadown_' + [guid]::NewGuid().ToString('N'))
 $Utf8NoBom = New-Object System.Text.UTF8Encoding $false
 
 New-Item -ItemType Directory -Force -Path $Bin, $Tmp | Out-Null
@@ -29,7 +29,7 @@ function Fetch($Url, $Out) {
 }
 
 try {
-    Write-Host "==> 安装 ClipGo 助手到: $AppDir"
+    Write-Host "==> 安装 ShibaDown 助手到: $AppDir"
 
     # 正在运行的 yt-dlp / ffmpeg 会锁住文件，先结束它们
     Get-Process yt-dlp, ffmpeg, deno, python -ErrorAction SilentlyContinue |
@@ -64,10 +64,10 @@ try {
         Expand-Archive -Path "$Tmp\deno.zip" -DestinationPath $Bin -Force
     } else { Write-Host "==> deno 已存在，跳过" }
 
-    Copy-Item -Force (Join-Path $Src 'clipgo_host.py') (Join-Path $AppDir 'clipgo_host.py')
+    Copy-Item -Force (Join-Path $Src 'shibadown_host.py') (Join-Path $AppDir 'shibadown_host.py')
     Copy-Item -Recurse -Force (Join-Path $Src 'plugins') $AppDir
-    $bat = "@echo off`r`n`"%~dp0python\python.exe`" `"%~dp0clipgo_host.py`" %*`r`n"
-    [IO.File]::WriteAllText((Join-Path $AppDir 'clipgo_host.bat'), $bat, [Text.Encoding]::ASCII)
+    $bat = "@echo off`r`n`"%~dp0python\python.exe`" `"%~dp0shibadown_host.py`" %*`r`n"
+    [IO.File]::WriteAllText((Join-Path $AppDir 'shibadown_host.bat'), $bat, [Text.Encoding]::ASCII)
 
     Write-Host "==> 注册 Native Messaging（当前用户，无需管理员权限）"
     $manifestPath = Join-Path $AppDir "$HostName.json"
@@ -85,8 +85,8 @@ try {
     }
     $manifest = [ordered]@{
         name            = $HostName
-        description     = 'ClipGo download helper'
-        path            = (Join-Path $AppDir 'clipgo_host.bat')
+        description     = 'ShibaDown download helper'
+        path            = (Join-Path $AppDir 'shibadown_host.bat')
         type            = 'stdio'
         allowed_origins = @($allowedIds | Select-Object -Unique | ForEach-Object { "chrome-extension://$_/" })
     }
@@ -110,7 +110,7 @@ try {
     Write-Host "   $((& (Join-Path $Bin 'ffmpeg.exe') -version | Select-Object -First 1))"
     Write-Host "   $((& (Join-Path $Bin 'deno.exe') --version | Select-Object -First 1))"
     Write-Host ""
-    Write-Host "安装完成。在浏览器扩展页面重新加载 ClipGo 后即可使用。" -ForegroundColor Green
+    Write-Host "安装完成。在浏览器扩展页面重新加载 ShibaDown 后即可使用。" -ForegroundColor Green
 }
 catch {
     Write-Host ""

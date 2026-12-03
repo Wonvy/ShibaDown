@@ -14,7 +14,7 @@
   const discoveryOrder = new Map();
   let discoverySequence = 0;
   let libraryBusy = false, clearedLibrary = false;
-  try { autoRefresh = localStorage.getItem('clipgo.autoRefresh') !== 'false'; } catch (_) {}
+  try { autoRefresh = localStorage.getItem('shibadown.autoRefresh') !== 'false'; } catch (_) {}
   const cards = new Map();
   const pageToggle = $('page-button-toggle'), pageStatus = $('page-button-status');
   const certificateKeep = $('page-certificate-keep'), certificateRemove = $('page-certificate-remove');
@@ -428,7 +428,7 @@
   dom['clear-library'].addEventListener('click',()=>{closeMenus();render();dom['clear-dialog'].showModal();});
   dom['confirm-clear'].addEventListener('click',clearLibrary);
   dom['cancel-clear'].addEventListener('click',()=>dom['clear-dialog'].close());
-  dom['auto-refresh'].addEventListener('click',()=>{autoRefresh=!autoRefresh;nextAutoScan=Date.now();try{localStorage.setItem('clipgo.autoRefresh',String(autoRefresh));}catch(_){}render();});
+  dom['auto-refresh'].addEventListener('click',()=>{autoRefresh=!autoRefresh;nextAutoScan=Date.now();try{localStorage.setItem('shibadown.autoRefresh',String(autoRefresh));}catch(_){}render();});
   document.addEventListener('click',event=>{if(!event.target.closest('.settings-menu,.settings-trigger'))closeMenus();});
   document.addEventListener('keydown', event => {
     if(dom['clear-dialog'].open)return;
@@ -442,7 +442,7 @@
   });
   window.addEventListener('error', () => { frontendErrors++; });
   window.addEventListener('unhandledrejection', () => { frontendErrors++; });
-  window.clipgoDiagnostics = () => {
+  window.shibadownDiagnostics = () => {
     const rows=[...dom['video-grid'].querySelectorAll('[data-video-id]')];
     const countKnown=row=>[...row.querySelectorAll('[data-stat]')].filter(number=>number.textContent!=='—').length;
     return {ready:apiReady,cards:rows.length,

@@ -99,7 +99,7 @@ def _manifest_summary(document):
     return {'duration': duration, 'protected': protected}
 
 
-class _ClipGoVQQVideoIE(_VQQVideoIE, plugin_name='clipgo'):
+class _ShibaDownVQQVideoIE(_VQQVideoIE, plugin_name='shibadown'):
     def _download_webpage(self, url_or_request, video_id, *args, **kwargs):
         # The browser's v.qq.com cookies do not domain-match video.qq.com.
         # The first-party player intentionally sends these fields as logintoken.
@@ -111,7 +111,7 @@ class _ClipGoVQQVideoIE(_VQQVideoIE, plugin_name='clipgo'):
                     **(kwargs.get('query') or {}),
                     'logintoken': json.dumps(token, separators=(',', ':')),
                 }
-                self._clipgo_login_sent = True
+                self._shibadown_login_sent = True
                 # Request errors can contain their URL. Do not let a login
                 # query escape into the host log or the extension's task error.
                 try:
@@ -132,32 +132,32 @@ class _ClipGoVQQVideoIE(_VQQVideoIE, plugin_name='clipgo'):
             video = videos[0]
             title = video.get('ti')
             if isinstance(title, str) and title.strip():
-                self._clipgo_title = title.strip()
+                self._shibadown_title = title.strip()
             durations = filter(None, (
                 _positive_number(video.get('td')),
-                getattr(self, '_clipgo_duration', None),
+                getattr(self, '_shibadown_duration', None),
             ))
-            self._clipgo_duration = max(durations, default=None)
+            self._shibadown_duration = max(durations, default=None)
         return response
 
     def _parse_m3u8_formats_and_subtitles(self, document, m3u8_url=None, *args, **kwargs):
-        if not hasattr(self, '_clipgo_manifests'):
-            self._clipgo_manifests = {}
-        if not hasattr(self, '_clipgo_protected_urls'):
-            self._clipgo_protected_urls = set()
+        if not hasattr(self, '_shibadown_manifests'):
+            self._shibadown_manifests = {}
+        if not hasattr(self, '_shibadown_protected_urls'):
+            self._shibadown_protected_urls = set()
         summary = _manifest_summary(document)
-        self._clipgo_manifests[m3u8_url] = summary
+        self._shibadown_manifests[m3u8_url] = summary
         formats, subtitles = super()._parse_m3u8_formats_and_subtitles(
             document, m3u8_url, *args, **kwargs)
         # Upstream Tencent currently overwrites the HLS parser's has_drm flag
         # with a format-level API flag. Retain manifest evidence separately.
-        self._clipgo_protected_urls.update(
+        self._shibadown_protected_urls.update(
             fmt['url'] for fmt in formats
             if fmt.get('has_drm') or (summary and summary['protected']))
         return formats, subtitles
 
     def _media_manifest(self, url, video_id, headers=None):
-        cache = self._clipgo_manifests
+        cache = self._shibadown_manifests
         if url not in cache:
             document = self._download_webpage(
                 url, video_id, note='Checking Tencent video duration',
@@ -169,58 +169,58 @@ class _ClipGoVQQVideoIE(_VQQVideoIE, plugin_name='clipgo'):
     def _extract_video_formats_and_subtitles(self, api_response, video_id):
         formats, subtitles = super()._extract_video_formats_and_subtitles(api_response, video_id)
         accepted = []
-        expected = getattr(self, '_clipgo_duration', None)
+        expected = getattr(self, '_shibadown_duration', None)
         for video_format in formats:
-            if video_format.get('has_drm') or video_format.get('url') in self._clipgo_protected_urls:
-                self._clipgo_protected = True
+            if video_format.get('has_drm') or video_format.get('url') in self._shibadown_protected_urls:
+                self._shibadown_protected = True
                 continue
             if str(video_format.get('protocol', '')).startswith('m3u8'):
                 manifest = self._media_manifest(
                     video_format['url'], video_id, video_format.get('http_headers'))
                 if manifest and manifest['protected']:
-                    self._clipgo_protected = True
+                    self._shibadown_protected = True
                     continue
                 actual = manifest and manifest['duration']
                 if expected and not actual:
-                    self._clipgo_unverified = True
+                    self._shibadown_unverified = True
                     continue
                 # Allow small rounding/edit differences, but reject a preview
                 # even when the API advertises the full episode's duration.
                 if expected and actual + max(10, expected * 0.02) < expected:
-                    self._clipgo_preview_duration = max(
-                        getattr(self, '_clipgo_preview_duration', 0), actual)
+                    self._shibadown_preview_duration = max(
+                        getattr(self, '_shibadown_preview_duration', 0), actual)
                     continue
             accepted.append(video_format)
         return accepted, subtitles
 
     def _real_extract(self, url):
-        self._clipgo_manifests = {}
-        self._clipgo_protected_urls = set()
-        self._clipgo_title = None
-        self._clipgo_duration = None
-        self._clipgo_preview_duration = 0
-        self._clipgo_protected = False
-        self._clipgo_unverified = False
-        self._clipgo_login_sent = False
+        self._shibadown_manifests = {}
+        self._shibadown_protected_urls = set()
+        self._shibadown_title = None
+        self._shibadown_duration = None
+        self._shibadown_preview_duration = 0
+        self._shibadown_protected = False
+        self._shibadown_unverified = False
+        self._shibadown_login_sent = False
         result = super()._real_extract(url)
-        login_state = 'present' if self._clipgo_login_sent else 'absent'
+        login_state = 'present' if self._shibadown_login_sent else 'absent'
         if not result.get('formats'):
-            if self._clipgo_preview_duration:
+            if self._shibadown_preview_duration:
                 raise ExtractorError(
-                    'CLIPGO_TENCENT_PREVIEW: Tencent returned only a preview '
-                    f'({self._clipgo_preview_duration:.0f}s of {self._clipgo_duration:.0f}s). '
+                    'SHIBADOWN_TENCENT_PREVIEW: Tencent returned only a preview '
+                    f'({self._shibadown_preview_duration:.0f}s of {self._shibadown_duration:.0f}s). '
                     'The current login did not provide a downloadable full video; '
                     f'the preview was not saved. (login={login_state})', expected=True)
-            if self._clipgo_protected:
+            if self._shibadown_protected:
                 raise ExtractorError(
                     'Tencent returned only protected/encrypted video formats; '
                     f'a supported non-DRM video was not provided. (login={login_state})', expected=True)
-            if self._clipgo_unverified:
+            if self._shibadown_unverified:
                 raise ExtractorError(
-                    'CLIPGO_TENCENT_UNVERIFIED: Unable to verify the complete Tencent video duration; '
+                    'SHIBADOWN_TENCENT_UNVERIFIED: Unable to verify the complete Tencent video duration; '
                     'no partial video was saved. Please retry.', expected=True)
-        if self._clipgo_title:
-            result['title'] = self._clipgo_title
-        if self._clipgo_duration:
-            result['duration'] = self._clipgo_duration
+        if self._shibadown_title:
+            result['title'] = self._shibadown_title
+        if self._shibadown_duration:
+            result['duration'] = self._shibadown_duration
         return result

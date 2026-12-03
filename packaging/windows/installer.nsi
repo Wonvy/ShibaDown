@@ -9,9 +9,9 @@ Unicode true
 !ifndef VERSION
   !error "Build with build.ps1"
 !endif
-Name "ClipGo ${VERSION}"
+Name "ShibaDown ${VERSION}"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\ClipGo"
+InstallDir "$LOCALAPPDATA\ShibaDown"
 RequestExecutionLevel user
 ManifestDPIAware true
 ManifestSupportedOS all
@@ -19,13 +19,13 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 32
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
-BrandingText "ClipGo"
+BrandingText "ShibaDown"
 VIProductVersion "${VERSION}.0"
-VIAddVersionKey /LANG=2052 "ProductName" "ClipGo"
-VIAddVersionKey /LANG=2052 "FileDescription" "ClipGo Windows 离线安装程序"
+VIAddVersionKey /LANG=2052 "ProductName" "ShibaDown"
+VIAddVersionKey /LANG=2052 "FileDescription" "ShibaDown Windows 离线安装程序"
 VIAddVersionKey /LANG=2052 "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "ClipGo contributors"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "ShibaDown contributors"
 
 Var TestMode
 Var Result
@@ -86,7 +86,7 @@ Function .onInit
   !insertmacro MUI_LANGDLL_DISPLAY
 FunctionEnd
 
-Section "安装 ClipGo"
+Section "安装 ShibaDown"
   InitPluginsDir
   SetOutPath "$PLUGINSDIR\payload"
   File /r /x "__pycache__" /x "*.pyc" "${PAYLOAD}\*"
@@ -108,28 +108,28 @@ Section "安装 ClipGo"
   File "uninstall-runtime.ps1"
   File "open-guide.ps1"
   File "setup-locales.json"
-  File /oname=ClipGoSetup.exe "${GUIDEEXE}"
-  File /oname=ClipGo.ico "${ICON}"
+  File /oname=ShibaDownSetup.exe "${GUIDEEXE}"
+  File /oname=ShibaDown.ico "${ICON}"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteINIStr "$INSTDIR\installer-language.ini" "Installer" "Language" "$LANGUAGE"
   ${If} $TestMode != "1"
-    CreateDirectory "$SMPROGRAMS\ClipGo"
-    CreateShortcut "$SMPROGRAMS\ClipGo\ClipGo Setup Guide.lnk" "$INSTDIR\ClipGoSetup.exe" '' "$INSTDIR\ClipGo.ico"
-    CreateShortcut "$SMPROGRAMS\ClipGo\Uninstall ClipGo.lnk" "$INSTDIR\Uninstall.exe"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "DisplayName" "ClipGo ${VERSION}"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "DisplayVersion" "${VERSION}"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "DisplayIcon" "$INSTDIR\ClipGo.ico"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "NoModify" 1
-    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "NoRepair" 1
+    CreateDirectory "$SMPROGRAMS\ShibaDown"
+    CreateShortcut "$SMPROGRAMS\ShibaDown\ShibaDown Setup Guide.lnk" "$INSTDIR\ShibaDownSetup.exe" '' "$INSTDIR\ShibaDown.ico"
+    CreateShortcut "$SMPROGRAMS\ShibaDown\Uninstall ShibaDown.lnk" "$INSTDIR\Uninstall.exe"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "DisplayName" "ShibaDown ${VERSION}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "DisplayIcon" "$INSTDIR\ShibaDown.ico"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "NoModify" 1
+    WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "NoRepair" 1
   ${EndIf}
   SetErrorLevel 0
 SectionEnd
 
 Function OpenGuide
   ${If} $TestMode != "1"
-    Exec '"$INSTDIR\ClipGoSetup.exe"'
+    Exec '"$INSTDIR\ShibaDownSetup.exe"'
   ${EndIf}
 FunctionEnd
 
@@ -147,18 +147,18 @@ Section "Uninstall"
     SetErrorLevel 1
     Abort
   ${EndIf}
-  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo" "InstallLocation"
+  ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown" "InstallLocation"
   ${If} $0 == $INSTDIR
-    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo"
-    Delete "$SMPROGRAMS\ClipGo\ClipGo Setup Guide.lnk"
-    Delete "$SMPROGRAMS\ClipGo\Uninstall ClipGo.lnk"
-    RMDir "$SMPROGRAMS\ClipGo"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown"
+    Delete "$SMPROGRAMS\ShibaDown\ShibaDown Setup Guide.lnk"
+    Delete "$SMPROGRAMS\ShibaDown\Uninstall ShibaDown.lnk"
+    RMDir "$SMPROGRAMS\ShibaDown"
   ${EndIf}
   Delete "$INSTDIR\open-guide.ps1"
   Delete "$INSTDIR\setup-locales.json"
-  Delete "$INSTDIR\ClipGoSetup.exe"
+  Delete "$INSTDIR\ShibaDownSetup.exe"
   Delete "$INSTDIR\uninstall-runtime.ps1"
-  Delete "$INSTDIR\ClipGo.ico"
+  Delete "$INSTDIR\ShibaDown.ico"
   Delete "$INSTDIR\installer-language.ini"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

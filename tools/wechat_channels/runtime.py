@@ -8,7 +8,7 @@ from pathlib import Path
 import ssl
 import subprocess
 
-BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ClipGoChannels'
+BASE = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'ShibaDownChannels'
 CONF = BASE / 'certificate'
 MARKER = BASE / 'trusted-certificate.json'
 NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)

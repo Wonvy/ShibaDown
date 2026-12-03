@@ -1,9 +1,9 @@
-/* global CLIPGO */
+/* global SHIBADOWN */
 const $ = (id) => document.getElementById(id);
-const tr = (key, fallback, substitutions = []) => CLIPGO.t(key, fallback, substitutions);
-const localizeMessage = (message) => CLIPGO.localizeMessage(message || "");
+const tr = (key, fallback, substitutions = []) => SHIBADOWN.t(key, fallback, substitutions);
+const localizeMessage = (message) => SHIBADOWN.localizeMessage(message || "");
 const ACTIVE = new Set(["queued", "running", "merging"]);
-let settings = { ...CLIPGO.DEFAULT_SETTINGS };
+let settings = { ...SHIBADOWN.DEFAULT_SETTINGS };
 let helperOk = false;
 let pageSource = null;
 
@@ -37,7 +37,7 @@ async function checkHelper() {
   if (helperOk) {
     el.classList.add("ok");
     el.querySelector("span").textContent = tr("popup_helper_ready", "助手已就绪");
-    el.title = tr("popup_helper_version", "ClipGo 助手 $1 · yt-dlp $2", [r.version, r.ytdlp]);
+    el.title = tr("popup_helper_version", "ShibaDown 助手 $1 · yt-dlp $2", [r.version, r.ytdlp]);
     $("setup").hidden = true;
     $("dir").textContent = r.downloadDir;
     const extras = [r.ffmpeg ? "ffmpeg ✓" : "ffmpeg ✗", r.deno ? "deno ✓" : "deno ✗"];
@@ -56,10 +56,10 @@ async function checkHelper() {
 // ------------------------------------------------------------------ form
 
 function refreshButton() {
-  const info = CLIPGO.detect($("url").value);
+  const info = SHIBADOWN.detect($("url").value);
   const badge = $("siteBadge");
   badge.className = "badge" + (info ? " " + info.site : "");
-  badge.textContent = info ? CLIPGO.siteName(info.site) : "—";
+  badge.textContent = info ? SHIBADOWN.siteName(info.site) : "—";
   $("download").disabled = !(info && info.isVideo && helperOk);
 }
 
@@ -69,7 +69,7 @@ function showError(text) {
 }
 
 async function initForm() {
-  for (const q of CLIPGO.QUALITIES) {
+  for (const q of SHIBADOWN.QUALITIES) {
     const o = document.createElement("option");
     o.value = q.value;
     o.textContent = q.label;
@@ -78,13 +78,13 @@ async function initForm() {
   $("quality").value = settings.quality;
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  let info = tab && tab.url ? CLIPGO.detect(tab.url) : null;
+  let info = tab && tab.url ? SHIBADOWN.detect(tab.url) : null;
   let pageTitle = tab && tab.title;
   if (info && ["xiaohongshu", "tiktok", "douyin", "tencent"].includes(info.site)) {
     try {
       const current = await chrome.tabs.sendMessage(tab.id, { cmd: "currentVideo" });
-      if (current && current.url && CLIPGO.detect(current.url)?.isVideo) {
-        info = CLIPGO.detect(current.url);
+      if (current && current.url && SHIBADOWN.detect(current.url)?.isVideo) {
+        info = SHIBADOWN.detect(current.url);
         pageTitle = current.title || pageTitle;
       }
     } catch (_) { /* A refresh injects the content script into already-open pages. */ }
@@ -95,7 +95,7 @@ async function initForm() {
     pageSource = { url: info.url, title: pageTitle || "" };
   } else if (info) {
     $("pageHint").textContent = info.site === "instagram" || info.site === "twitter"
-      ? tr("popup_post_hint", "在帖子上右键 →「用 ClipGo 下载」，或粘贴链接")
+      ? tr("popup_post_hint", "在帖子上右键 →「用 ShibaDown 下载」，或粘贴链接")
       : tr("popup_video_hint", "打开具体视频，或粘贴视频链接");
   }
   refreshButton();
@@ -109,7 +109,7 @@ $("quality").addEventListener("change", () => saveSettings({ quality: $("quality
 $("download").addEventListener("click", async () => {
   showError("");
   $("download").disabled = true;
-  const info = CLIPGO.detect($("url").value);
+  const info = SHIBADOWN.detect($("url").value);
   const title = pageSource && info && pageSource.url === info.url ? pageSource.title : "";
   const r = await send({ cmd: "download", url: $("url").value, quality: $("quality").value, title });
   if (!r || !r.ok) showError(localizeMessage(r && r.error) || tr("popup_start_failed", "启动失败"));
@@ -158,7 +158,7 @@ function renderTasks(tasks) {
     dot.className = "task-site " + t.site;
     const title = document.createElement("div");
     title.className = "task-title";
-    title.textContent = CLIPGO.taskTitle(t);
+    title.textContent = SHIBADOWN.taskTitle(t);
     title.title = title.textContent + "\n" + t.url;
     const actions = document.createElement("div");
     actions.className = "task-actions";
@@ -243,7 +243,7 @@ $("update").addEventListener("click", async () => {
 (async () => {
   applyTranslations();
   const stored = await chrome.storage.local.get({ settings: {}, tasks: [] });
-  settings = { ...CLIPGO.DEFAULT_SETTINGS, ...stored.settings };
+  settings = { ...SHIBADOWN.DEFAULT_SETTINGS, ...stored.settings };
   $("ytCookies").checked = settings.ytCookies;
   $("quickButton").checked = settings.quickButton;
   $("notify").checked = settings.notify;

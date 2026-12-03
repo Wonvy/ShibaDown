@@ -11,7 +11,7 @@ try {
     if (!(Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'Installation inventory is missing' }
     foreach ($process in (Get-Process python, pythonw, yt-dlp, ffmpeg, ffprobe, deno -ErrorAction SilentlyContinue)) {
         if ($process.Path -and $process.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
-            throw 'Close active ClipGo downloads before uninstalling'
+            throw 'Close active ShibaDown downloads before uninstalling'
         }
     }
     $relativeFiles = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -33,10 +33,10 @@ try {
     }
     # Remove only registrations that still point to this installation.
     foreach ($key in @('Software\Google\Chrome', 'Software\Microsoft\Edge', 'Software\Chromium', 'Software\BraveSoftware\Brave-Browser')) {
-        $regPath = 'HKCU:\' + $key + '\NativeMessagingHosts\com.clipgo.host'
+        $regPath = 'HKCU:\' + $key + '\NativeMessagingHosts\com.shibadown.host'
         if (Test-Path -LiteralPath $regPath) {
             $value = (Get-Item -LiteralPath $regPath).GetValue('')
-            if ($value -eq (Join-Path $root 'com.clipgo.host.json')) { Remove-Item -LiteralPath $regPath -Force }
+            if ($value -eq (Join-Path $root 'com.shibadown.host.json')) { Remove-Item -LiteralPath $regPath -Force }
         }
     }
     foreach ($path in $files) {

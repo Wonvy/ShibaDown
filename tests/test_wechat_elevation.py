@@ -11,7 +11,7 @@ class ElevationTests(unittest.TestCase):
     def test_cancelled_uac_returns_without_launch_success(self):
         shell = Mock()
         shell.ShellExecuteExW.return_value = False
-        with patch.object(elevation, '_launch_command', return_value=('ClipGo.exe', '--elevated-user S-1-5-21-123')), \
+        with patch.object(elevation, '_launch_command', return_value=('ShibaDown.exe', '--elevated-user S-1-5-21-123')), \
              patch.object(ctypes, 'WinDLL', return_value=shell), \
              patch.object(ctypes, 'get_last_error', return_value=1223):
             self.assertFalse(elevation.request_elevated_start(True))
@@ -19,10 +19,10 @@ class ElevationTests(unittest.TestCase):
 
     def test_frozen_relaunch_uses_fixed_entrypoint_and_preserves_button_flag(self):
         with patch.object(elevation.sys, 'frozen', True, create=True), \
-             patch.object(elevation.sys, 'executable', r'D:\Program Files\ClipGo\ClipGo.exe'), \
+             patch.object(elevation.sys, 'executable', r'D:\Program Files\ShibaDown\ShibaDown.exe'), \
              patch.object(elevation, 'current_user_sid', return_value='S-1-5-21-123'):
             executable, arguments = elevation._launch_command(True)
-        self.assertEqual(executable, str(Path(r'D:\Program Files\ClipGo\ClipGo.exe').resolve()))
+        self.assertEqual(executable, str(Path(r'D:\Program Files\ShibaDown\ShibaDown.exe').resolve()))
         self.assertEqual(arguments, '--elevated-user S-1-5-21-123 --page-button')
 
     def test_source_relaunch_uses_absolute_script_without_shell_commands(self):

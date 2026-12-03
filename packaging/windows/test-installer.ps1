@@ -12,7 +12,7 @@ $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $build = Join-Path $repo 'build\windows'
 $payload = Join-Path $build 'payload'
 $version = if ($ExpectedVersion) { $ExpectedVersion } else { (Get-Content -LiteralPath (Join-Path $repo 'extension\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version }
-if (!$Installer) { $Installer = Join-Path $repo "dist\ClipGo-$version-Windows-x64-Setup.exe" }
+if (!$Installer) { $Installer = Join-Path $repo "dist\ShibaDown-$version-Windows-x64-Setup.exe" }
 $Installer = [IO.Path]::GetFullPath($Installer)
 $testRoot = Join-Path $build ('installer-test-' + [guid]::NewGuid().ToString('N'))
 $app = Join-Path $testRoot '中文 空格 & 安装'
@@ -67,11 +67,11 @@ function Read-RegistryTree([Microsoft.Win32.RegistryKey]$Key) {
 
 function Get-ExternalState {
     $paths = @(
-        'Software\Google\Chrome\NativeMessagingHosts\com.clipgo.host',
-        'Software\Microsoft\Edge\NativeMessagingHosts\com.clipgo.host',
-        'Software\Chromium\NativeMessagingHosts\com.clipgo.host',
-        'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.clipgo.host',
-        'Software\Microsoft\Windows\CurrentVersion\Uninstall\ClipGo'
+        'Software\Google\Chrome\NativeMessagingHosts\com.shibadown.host',
+        'Software\Microsoft\Edge\NativeMessagingHosts\com.shibadown.host',
+        'Software\Chromium\NativeMessagingHosts\com.shibadown.host',
+        'Software\BraveSoftware\Brave-Browser\NativeMessagingHosts\com.shibadown.host',
+        'Software\Microsoft\Windows\CurrentVersion\Uninstall\ShibaDown'
     )
     $registry = [ordered]@{}
     foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32, [Microsoft.Win32.RegistryView]::Registry64)) {
@@ -85,7 +85,7 @@ function Get-ExternalState {
         } finally { $base.Dispose() }
     }
     $programs = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
-    $menu = Join-Path $programs 'ClipGo'
+    $menu = Join-Path $programs 'ShibaDown'
     $exists = Test-Path -LiteralPath $menu -PathType Container
     $menuItems = @()
     if ($exists) {
@@ -134,11 +134,11 @@ function Assert-Layout {
     $required = @(
         'python\python.exe', 'python\python312.dll', 'python\python312.zip',
         'bin\yt-dlp.exe', 'bin\ffmpeg.exe', 'bin\ffprobe.exe', 'bin\deno.exe',
-        'clipgo_host.py', 'clipgo_host.bat', 'com.clipgo.host.json', 'installed-files.json',
-        'plugins\yt_dlp_plugins\extractor\clipgo_tencent.py',
+        'shibadown_host.py', 'shibadown_host.bat', 'com.shibadown.host.json', 'installed-files.json',
+        'plugins\yt_dlp_plugins\extractor\shibadown_tencent.py',
         'extension\manifest.json', 'extension\background.js', 'extension\common.js', 'extension\content.js',
         'extension\douyin-media.js', 'extension\douyin-page.js', 'extension\popup.html', 'extension\popup.js', 'extension\popup.css',
-        'Uninstall.exe', 'ClipGoSetup.exe', 'open-guide.ps1', 'setup-locales.json', 'uninstall-runtime.ps1', 'ClipGo.ico', 'welcome.html'
+        'Uninstall.exe', 'ShibaDownSetup.exe', 'open-guide.ps1', 'setup-locales.json', 'uninstall-runtime.ps1', 'ShibaDown.ico', 'welcome.html'
     )
     foreach ($relative in $required) {
         Assert-Test (Test-Path -LiteralPath (Join-Path $app $relative) -PathType Leaf) ('Installed required file: ' + $relative)
@@ -146,7 +146,7 @@ function Assert-Layout {
     foreach ($name in @('open-guide.ps1', 'setup-locales.json')) {
         Assert-Test ((Get-FileHash -LiteralPath (Join-Path $app $name)).Hash -eq (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $name)).Hash) ('Installed setup UI matches current source: ' + $name)
     }
-    Assert-Test ((Get-FileHash -LiteralPath (Join-Path $app 'ClipGoSetup.exe')).Hash -eq (Get-FileHash -LiteralPath (Join-Path $build 'ClipGoSetup.exe')).Hash) 'Installed setup launcher matches this build'
+    Assert-Test ((Get-FileHash -LiteralPath (Join-Path $app 'ShibaDownSetup.exe')).Hash -eq (Get-FileHash -LiteralPath (Join-Path $build 'ShibaDownSetup.exe')).Hash) 'Installed setup launcher matches this build'
     foreach ($source in @(@('runtime', ''), @('extension', 'extension'))) {
         $sourceRoot = Join-Path $payload $source[0]
         if (!(Test-Path -LiteralPath $sourceRoot -PathType Container)) { continue }
@@ -157,9 +157,9 @@ function Assert-Layout {
             Assert-Test ((Get-Item -LiteralPath $destination).Length -eq $file.Length) ('Payload length matches: ' + $source[0] + '\' + $relative)
         }
     }
-    $nativePath = Join-Path $app 'com.clipgo.host.json'
+    $nativePath = Join-Path $app 'com.shibadown.host.json'
     $native = Get-Content -LiteralPath $nativePath -Raw -Encoding UTF8 | ConvertFrom-Json
-    Assert-Test ($native.path -eq (Join-Path $app 'clipgo_host.bat')) 'Native manifest points only to the isolated installation'
+    Assert-Test ($native.path -eq (Join-Path $app 'shibadown_host.bat')) 'Native manifest points only to the isolated installation'
     $expectedOrigins = @('chrome-extension://mnhnajpalaecohikjibocdeamfmnpena/')
     $storeIds = Get-Content -LiteralPath (Join-Path $repo 'host\browser-stores.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     foreach ($storeName in @('chrome', 'edge')) {
@@ -183,7 +183,7 @@ try {
     Assert-TestPath $testRoot | Out-Null
     Assert-TestPath $app | Out-Null
     Assert-Test (!(Test-Path -LiteralPath $testRoot)) 'Unique test directory did not exist'
-    Assert-Test ($app -ne (Join-Path $env:LOCALAPPDATA 'ClipGo')) 'Test installation is separate from the real user installation'
+    Assert-Test ($app -ne (Join-Path $env:LOCALAPPDATA 'ShibaDown')) 'Test installation is separate from the real user installation'
     New-Item -ItemType Directory -Path $testRoot | Out-Null
     $before = Get-ExternalState
     [IO.File]::WriteAllText((Join-Path $testRoot 'external-before.json'), $before, $utf8)
@@ -210,7 +210,7 @@ try {
     $sentinels = [ordered]@{}
     $sentinels[(Join-Path $app 'config.json')] = '{"installerTest":true,"note":"保留设置"}'
     $sentinels[(Join-Path $app 'host.log')] = "Installer test log: 保留日志`r`n"
-    $sentinels[(Join-Path $app '用户 视频\示例 & 保留.mp4')] = 'ClipGo test sentinel, not a real media file.'
+    $sentinels[(Join-Path $app '用户 视频\示例 & 保留.mp4')] = 'ShibaDown test sentinel, not a real media file.'
     $sentinels[(Join-Path $app 'extension\personal-note.txt')] = 'Unknown user file must survive reinstall and uninstall.'
     $sentinelHashes = [ordered]@{}
     foreach ($path in $sentinels.Keys) {
@@ -237,7 +237,7 @@ try {
         $process.Refresh()
         Assert-Test ($process.ExitCode -eq 0) ('Silent uninstaller exit code is zero (actual ' + $process.ExitCode + ')')
     } finally { $process.Dispose() }
-    foreach ($relative in @($ownedBefore + $ownedAfter + @('ClipGoSetup.exe', 'open-guide.ps1', 'setup-locales.json', 'uninstall-runtime.ps1', 'ClipGo.ico') | Sort-Object -Unique)) {
+    foreach ($relative in @($ownedBefore + $ownedAfter + @('ShibaDownSetup.exe', 'open-guide.ps1', 'setup-locales.json', 'uninstall-runtime.ps1', 'ShibaDown.ico') | Sort-Object -Unique)) {
         Assert-Test (!(Test-Path -LiteralPath (Join-Path $app $relative))) ('Uninstall removes managed file: ' + $relative)
     }
     foreach ($path in $sentinelHashes.Keys) {

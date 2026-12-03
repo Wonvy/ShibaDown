@@ -9,7 +9,7 @@ Run through mitmdump, for example (certificate setup is a separate user action):
   mitmdump --mode local:Weixin.exe,WeChat.exe,WeChatAppEx.exe \
     --allow-hosts '^(?:channels\\.weixin\\.qq\\.com|finder\\.video\\.qq\\.com)(?::443)?$' \
     --set confdir=<private-directory> --set block_global=true -s capture.py
-Set CLIPGO_CHANNELS_STATE to a private JSON state file before launching.
+Set SHIBADOWN_CHANNELS_STATE to a private JSON state file before launching.
 """
 from __future__ import annotations
 
@@ -298,7 +298,7 @@ class ParentMonitor:
 
 class ChannelsCapture:
     def __init__(self, path: Path | None = None):
-        configured = os.environ.get("CLIPGO_CHANNELS_STATE")
+        configured = os.environ.get("SHIBADOWN_CHANNELS_STATE")
         self.state = CaptureState(path or (Path(configured) if configured else None))
         self.parent = None
         self.watchdog = None
@@ -325,10 +325,10 @@ class ChannelsCapture:
     def running(self):
         if self.state.path is None:
             # Fail closed instead of writing captured URLs to a guessed location.
-            raise RuntimeError("CLIPGO_CHANNELS_STATE 未设置")
+            raise RuntimeError("SHIBADOWN_CHANNELS_STATE 未设置")
         self.state.status = "listening"
         self.state.save()
-        self.parent = ParentMonitor(os.environ.get("CLIPGO_PARENT_PID"))
+        self.parent = ParentMonitor(os.environ.get("SHIBADOWN_PARENT_PID"))
         self.watchdog = asyncio.create_task(self._watch_lifecycle())
 
     def requestheaders(self, flow):
@@ -398,14 +398,14 @@ class ChannelsCapture:
         except ValueError:
             return
         buffer = bytearray()
-        flow.metadata["clipgo_body"] = buffer
-        flow.metadata["clipgo_overflow"] = False
+        flow.metadata["shibadown_body"] = buffer
+        flow.metadata["shibadown_overflow"] = False
 
         def observe(chunk: bytes) -> bytes:
-            if not flow.metadata["clipgo_overflow"]:
+            if not flow.metadata["shibadown_overflow"]:
                 if len(buffer) + len(chunk) > MAX_BODY:
                     buffer.clear()
-                    flow.metadata["clipgo_overflow"] = True
+                    flow.metadata["shibadown_overflow"] = True
                 else:
                     buffer.extend(chunk)
             return chunk
@@ -413,8 +413,8 @@ class ChannelsCapture:
         response.stream = observe
 
     def response(self, flow):
-        body = flow.metadata.pop("clipgo_body", None)
-        overflow = flow.metadata.pop("clipgo_overflow", False)
+        body = flow.metadata.pop("shibadown_body", None)
+        overflow = flow.metadata.pop("shibadown_overflow", False)
         if body is None or overflow or flow.response is None:
             return
         try:
