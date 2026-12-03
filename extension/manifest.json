@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_appName__",
   "short_name": "ShibaDown",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "default_locale": "en",
   "description": "__MSG_appDescription__",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuSmrG5BcuUT70oaikXbKu5YvO+YPPRSgQV4xhJ8ZnbW1DtqD4s8gAol4CdOtRPmAXKvPwMFHzi5fIzd8HqfDDf0KT22XXIaPcA1uVV8LLy3n+0Zi/HOd7SR3mdieF2eAtbiP9eLvFotovIqIq8728Yr/fy9relejjrwVEGc01XFAOkeCTRNq54XaOe167Y/Pq3RvbOJ6g7R1qFQOqzGZdX4pBrvUi+I0CrFQzlMYk4WLYKRVp7Bp/bN+YF/maV4oBd2g+2+W02XGO1Zu8vb023QzBMwpme33Y7VqE4EaiXTLVqRVEWyEWpExdXxAngBeg5WzHmiNezjSyaPGhqtDjwIDAQAB",

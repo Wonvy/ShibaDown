@@ -21,7 +21,7 @@ import time
 import traceback
 from urllib.parse import urlparse
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 IS_WIN = sys.platform == "win32"
 EXE = ".exe" if IS_WIN else ""
 APP_DIR = os.path.dirname(os.path.abspath(__file__))

@@ -94,7 +94,7 @@ They talk over the browser's [Native Messaging](https://developer.chrome.com/doc
 
 ### Windows: offline installer (recommended)
 
-1. Download `ShibaDown-1.3.0-Windows-x64-Setup.exe` from [Releases](https://github.com/Wonvy/ShibaDown/releases/latest). If you installed the extension from the Chrome or Edge store, download `ShibaDown-1.3.0-Chrome-Edge-Windows-x64-Setup.exe` instead
+1. Download `ShibaDown-1.4.0-Windows-x64-Setup.exe` from [Releases](https://github.com/Wonvy/ShibaDown/releases/latest) (works for both unpacked and Chrome / Edge store installations)
 2. Run it, pick a language and install. Python, yt-dlp, FFmpeg, FFprobe and Deno are bundled: **no admin rights and no extra downloads needed**
 3. When setup finishes, the Setup Guide opens. Follow it to turn on Developer mode in Chrome or Edge and load the extension folder
 4. Open ShibaDown. When **"● Helper ready"** appears in the top-right, you're done. Refresh any video pages that were already open
@@ -148,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 - Requires [NSIS](https://nsis.sourceforge.io/); runtime versions and SHA256 hashes are pinned in `packaging/windows/runtime-lock.json`
 - Output goes to `dist/` and contains no local settings, cookies or download history
-- Add `-LocalSetup` to build `ShibaDown-1.3.0-Local-Windows-x64-Setup.exe` without overwriting the store-companion helper installer
+- Add `-LocalSetup` to build `ShibaDown-1.4.0-Local-Windows-x64-Setup.exe` without overwriting the store-companion helper installer
 
 </details>
 

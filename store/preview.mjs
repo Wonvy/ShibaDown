@@ -103,7 +103,7 @@ async function mockScript(locale, expanded) {
       runtime: {
         async sendMessage(message) {
           if (message.cmd === "host" && message.payload?.action === "ping") {
-            return { type: "pong", version: "1.3.0", ytdlp: "2026.10.26", ffmpeg: true, deno: true, downloadDir: ${asScript(copy[locale].folder)} };
+            return { type: "pong", version: "1.4.0", ytdlp: "2026.10.26", ffmpeg: true, deno: true, downloadDir: ${asScript(copy[locale].folder)} };
           }
           if (message.cmd === "clearFinished") return { ok: true };
           return { ok: false, type: "error", message: blocked, error: blocked };

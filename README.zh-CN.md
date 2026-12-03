@@ -94,7 +94,7 @@ YouTube 等网站的高清视频是音视频分离的流，还带签名加密，
 
 ### Windows：离线安装包（推荐）
 
-1. 从 [Releases](https://github.com/Wonvy/ShibaDown/releases/latest) 下载 `ShibaDown-1.3.0-Windows-x64-Setup.exe`（已从 Chrome / Edge 商店安装扩展的用户，请下载 `ShibaDown-1.3.0-Chrome-Edge-Windows-x64-Setup.exe`）
+1. 从 [Releases](https://github.com/Wonvy/ShibaDown/releases/latest) 下载 `ShibaDown-1.4.0-Windows-x64-Setup.exe`（同时支持解压加载及 Chrome / Edge 商店版扩展）
 2. 双击运行，选择语言并安装。安装包已内置 Python、yt-dlp、FFmpeg、FFprobe 和 Deno，**不需要管理员权限，也不需要联网下载组件**
 3. 安装完成后会打开安装助手，按提示在 Chrome 或 Edge 中开启「开发者模式」并加载扩展文件夹
 4. 打开 ShibaDown，右上角显示 **「● 助手已就绪」** 即完成。已打开的视频页面需要刷新一次
@@ -148,7 +148,7 @@ powershell -ExecutionPolicy Bypass -File packaging/windows/build.ps1
 
 - 需要 [NSIS](https://nsis.sourceforge.io/)；运行时组件的版本和 SHA256 固定在 `packaging/windows/runtime-lock.json`
 - 产物位于 `dist/`，不包含本机配置、Cookie 或下载记录
-- 加 `-LocalSetup` 参数会生成 `ShibaDown-1.3.0-Local-Windows-x64-Setup.exe`，不覆盖商店配套的助手安装包
+- 加 `-LocalSetup` 参数会生成 `ShibaDown-1.4.0-Local-Windows-x64-Setup.exe`，不覆盖商店配套的助手安装包
 
 </details>
 

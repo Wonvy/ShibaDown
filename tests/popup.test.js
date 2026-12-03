@@ -58,7 +58,7 @@ async function popup(locale = 'en', options = {}) {
   const chrome = {
     runtime: { sendMessage: async message => {
       calls.push(message);
-      if (message.payload?.action === 'ping') return options.helper || { type: 'pong', ytdlp: '2026.10.26', version: '1.3.0', ffmpeg: true, deno: true, downloadDir: 'Downloads' };
+      if (message.payload?.action === 'ping') return options.helper || { type: 'pong', ytdlp: '2026.10.26', version: '1.4.0', ffmpeg: true, deno: true, downloadDir: 'Downloads' };
       if (message.payload?.action === 'chooseDir') return { downloadDir: 'Selected folder' };
       return { ok: true };
     } },
@@ -101,7 +101,7 @@ for (const locale of locales) {
     assert.equal(ui.ids.get('url').getAttribute('placeholder'), messages.popup_url_placeholder[locale]);
     assert.equal(ui.ids.get('url').getAttribute('aria-label'), messages.popup_url_label[locale]);
     assert.equal(ui.ids.get('helperStatus').span.textContent, messages.popup_helper_ready[locale]);
-    assert.equal(ui.ids.get('helperStatus').title, ui.translate('popup_helper_version', '', ['1.3.0', '2026.10.26']));
+    assert.equal(ui.ids.get('helperStatus').title, ui.translate('popup_helper_version', '', ['1.4.0', '2026.10.26']));
     assert.ok(ui.nodes.some(node => node.tag === 'code' && node.textContent === 'bash host/install-mac.sh'));
   });
 }

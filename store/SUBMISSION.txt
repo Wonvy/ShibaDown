@@ -1,11 +1,11 @@
-ShibaDown 1.3.0 - store submission preparation
+ShibaDown 1.4.0 - store submission preparation
 
 Current state: local packages prepared; neither store has been uploaded to or
 submitted for review by this work. Registration/account access is not confirmed.
 
 Prepared artifacts in dist/stores:
-- ShibaDown-1.3.0-Chrome.zip
-- ShibaDown-1.3.0-Edge.zip
+- ShibaDown-1.4.0-Chrome.zip
+- ShibaDown-1.4.0-Edge.zip
 - store-icon-128.png
 - screenshots/en.jpg, ja.jpg, ko.jpg, zh_CN.jpg, zh_TW.jpg (1280 x 800)
 - listings.json: complete store descriptions in the five interface languages.
