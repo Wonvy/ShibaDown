@@ -15,10 +15,10 @@
   },
   {
     "name": "FFmpeg",
-    "version": "N-128713-g0f89d936b3-20261108",
+    "version": "9.1-essentials_build",
     "file": "ffmpeg.zip",
-    "url": "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/autobuild-2026-11-08-18-52/ffmpeg-N-128713-g0f89d936b3-win64-gpl.zip",
-    "sha256": "7f29103f8b234207bd7e7b35a8d59367760cc031753da69e546c29a03083f1df"
+    "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+    "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
   },
   {
     "name": "Deno",
