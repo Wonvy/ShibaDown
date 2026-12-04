@@ -1,0 +1,270 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (defaults to v<version> from manifest.json)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify version and release tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath 'extension/manifest.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+          $version = $manifest.version
+          if (-not $version) { throw 'Missing version in extension/manifest.json' }
+
+          $hostPy = Get-Content -LiteralPath 'host/shibadown_host.py' -Raw -Encoding UTF8
+          if ($hostPy -notmatch '(?m)^VERSION\s*=\s*"([^"]+)"') {
+            throw 'Missing VERSION in host/shibadown_host.py'
+          }
+          $hostVersion = $Matches[1]
+          if ($hostVersion -ne $version) {
+            throw "Version mismatch: manifest.json=$version, shibadown_host.py=$hostVersion"
+          }
+
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } elseif ($env:INPUT_TAG) {
+            $tag = $env:INPUT_TAG.Trim()
+          } else {
+            $tag = "v$version"
+          }
+
+          if ($tag -ne "v$version") {
+            throw "Release tag '$tag' does not match repository version 'v$version'"
+          }
+
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output "Verified version=$version, release_tag=$tag"
+
+      - name: Ensure NSIS is installed
+        run: |
+          $ErrorActionPreference = 'Stop'
+          function Find-Makensis {
+            $candidates = @(
+              (Join-Path ${env:ProgramFiles(x86)} 'NSIS\makensis.exe'),
+              (Join-Path ${env:ProgramFiles(x86)} 'NSIS\Unicode\makensis.exe')
+            )
+            foreach ($c in $candidates) {
+              if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+            }
+            $cmd = Get-Command makensis.exe -ErrorAction SilentlyContinue
+            if ($cmd) { return $cmd.Source }
+            return $null
+          }
+
+          $nsis = Find-Makensis
+          if (-not $nsis) {
+            Write-Output 'NSIS not found; installing via Chocolatey...'
+            choco install nsis --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to install NSIS via Chocolatey' }
+            $nsis = Find-Makensis
+          }
+          if (-not $nsis -or -not (Test-Path -LiteralPath $nsis)) {
+            throw 'makensis.exe not found after installation'
+          }
+          "NSIS_COMPILER=$nsis" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output "Using NSIS: $nsis"
+
+      - name: Cache Windows runtime downloads
+        uses: actions/cache@v4
+        with:
+          path: build/windows/cache
+          key: windows-runtime-${{ hashFiles('packaging/windows/runtime-lock.json') }}
+
+      - name: Build i18n and run tests
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node i18n/build.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'i18n build failed' }
+          node --test tests/*.test.js
+          if ($LASTEXITCODE -ne 0) { throw 'JS tests failed' }
+          python -m unittest tests/test_host.py
+          if ($LASTEXITCODE -ne 0) { throw 'Python host tests failed' }
+
+      - name: Build Windows offline installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/build.ps1 -Compiler "$env:NSIS_COMPILER"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed' }
+
+      - name: Test Windows offline installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/test-installer.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installer smoke test failed' }
+
+      - name: Read WeChat Channels version
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $script = Get-Content -LiteralPath 'tools/wechat_channels/build-release.ps1' -Raw -Encoding UTF8
+          if ($script -notmatch "\[string\]\`$Version\s*=\s*'(\d+\.\d+\.\d+)'") {
+            throw 'Missing default Version in tools/wechat_channels/build-release.ps1'
+          }
+          $channelsVersion = $Matches[1]
+          "CHANNELS_VERSION=$channelsVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output "WeChat Channels version: $channelsVersion"
+
+      - name: Cache WeChat Channels downloads
+        uses: actions/cache@v4
+        with:
+          path: build/wechat-release/cache
+          key: wechat-webview2-${{ hashFiles('packaging/wechat_channels/runtime-lock.json') }}
+
+      - name: Prepare WeChat Channels build environment
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lock = Get-Content -LiteralPath 'packaging/wechat_channels/runtime-lock.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+          $bootstrapper = 'build/wechat-release/cache/MicrosoftEdgeWebview2Setup.exe'
+          New-Item -ItemType Directory -Force -Path 'build/wechat-release/cache' | Out-Null
+          if (-not (Test-Path -LiteralPath $bootstrapper)) {
+            Write-Output 'Downloading WebView2 bootstrapper'
+            curl.exe -fL --retry 3 --silent --show-error --output $bootstrapper $lock.webview2.download_url
+            if ($LASTEXITCODE -ne 0) { throw 'WebView2 bootstrapper download failed' }
+          }
+          $hash = (Get-FileHash -LiteralPath $bootstrapper -Algorithm SHA256).Hash
+          if ($hash -ne $lock.webview2.sha256) {
+            throw "WebView2 bootstrapper SHA256 mismatch: $hash"
+          }
+          # build-release.ps1 reuses this venv instead of relying on the py launcher.
+          python -m venv build/wechat-release-venv
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to create WeChat Channels build venv' }
+
+      - name: Build WeChat Channels installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools/wechat_channels/build-release.ps1 -Version $env:CHANNELS_VERSION
+          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels application build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER"
+          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels installer build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -TestMode
+          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels test installer build failed' }
+
+      - name: Test WeChat Channels installer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/test-installer.ps1 -Installer "build/wechat-installer/ShibaDownChannels-$env:CHANNELS_VERSION-Windows-x64-TestSetup.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels installer smoke test failed' }
+
+      - name: Build macOS archive and store packages
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python packaging/macos/build.py
+          if ($LASTEXITCODE -ne 0) { throw 'macOS archive build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File store/build-packages.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Store package build failed' }
+
+      - name: Upload store packages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shibadown-store-packages-${{ env.VERSION }}
+          path: dist/stores/
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:VERSION
+          $tag = $env:RELEASE_TAG
+          $winExe = "dist/ShibaDown-$version-Windows-x64-Setup.exe"
+          $winShaFile = "$winExe.sha256"
+          $macZip = "dist/ShibaDown-$version-macOS.zip"
+          $macShaFile = "$macZip.sha256"
+          $channelsVersion = $env:CHANNELS_VERSION
+          $chExe = "dist/ShibaDownChannels-$channelsVersion-Windows-x64-Setup.exe"
+          $chShaFile = "$chExe.sha256"
+
+          foreach ($f in @($winExe, $winShaFile, $macZip, $macShaFile, $chExe, $chShaFile)) {
+            if (-not (Test-Path -LiteralPath $f)) { throw "Missing release asset: $f" }
+          }
+
+          $winSha = ((Get-Content -LiteralPath $winShaFile -Raw -Encoding UTF8).Trim() -split '\s+')[0]
+          $macSha = ((Get-Content -LiteralPath $macShaFile -Raw -Encoding UTF8).Trim() -split '\s+')[0]
+          $chSha = ((Get-Content -LiteralPath $chShaFile -Raw -Encoding UTF8).Trim() -split '\s+')[0]
+
+          $notes = @"
+          ## Windows 安装 / Installation (Windows 10/11 x64)
+
+          1. 下载附件 ``ShibaDown-$version-Windows-x64-Setup.exe`` 并运行安装（内置 Python、yt-dlp、FFmpeg、FFprobe 和 Deno，无需管理员权限与额外下载）。
+          2. 如果你是本地加载扩展，按安装向导提示在 Chrome / Edge 中加载 ``extension`` 文件夹；如果是商店安装版，直接重启浏览器并确认扩展右上角显示 **「● 助手已就绪」** 即可。
+
+          Download ``ShibaDown-$version-Windows-x64-Setup.exe`` below (Windows 10/11 x64). Run the installer (bundles Python, yt-dlp, FFmpeg, FFprobe, and Deno; no admin rights or extra downloads required), load the ``extension`` folder if using the unpacked extension, restart your browser, and check that **● Helper ready** appears.
+
+          - The installer is currently unsigned.
+          - SHA-256 (``ShibaDown-$version-Windows-x64-Setup.exe``): ``$winSha``
+
+          ## macOS 安装 / Installation
+
+          下载附件 ``ShibaDown-$version-macOS.zip`` 解压后，双击 ``Install ShibaDown.command`` 或在终端运行 ``bash host/install-mac.sh``，再在 Chrome / Edge 加载 ``extension`` 文件夹。
+
+          - SHA-256 (``ShibaDown-$version-macOS.zip``): ``$macSha``
+
+          ## 视频号下载助手 / WeChat Channels Downloader (Windows, experimental)
+
+          独立桌面工具，读取微信主界面和独立播放窗口中已加载的视频号视频并下载为 MP4。下载附件 ``ShibaDownChannels-$channelsVersion-Windows-x64-Setup.exe`` 安装即可（需要 .NET Framework 4.8；缺少 WebView2 时安装程序会引导安装）。
+
+          A separate Windows desktop tool that saves WeChat Channels videos already loaded in WeChat as MP4. Download and run ``ShibaDownChannels-$channelsVersion-Windows-x64-Setup.exe`` (requires .NET Framework 4.8; WebView2 is installed if missing).
+
+          - SHA-256 (``ShibaDownChannels-$channelsVersion-Windows-x64-Setup.exe``): ``$chSha``
+
+          ---
+
+          Only download content you are authorized to save. DRM and access restrictions are not bypassed.
+
+          [Privacy policy / 隐私政策](https://wonvy.github.io/ShibaDown/privacy-policy.html) · [Support / 使用帮助](https://wonvy.github.io/ShibaDown/support.html) · [Report an issue / 问题反馈](https://github.com/Wonvy/ShibaDown/issues)
+          "@
+
+          New-Item -ItemType Directory -Force -Path 'build' | Out-Null
+          $notesPath = 'build/release-notes.md'
+          $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+          [IO.File]::WriteAllText((Join-Path $PWD $notesPath), ($notes -replace "`r`n", "`n"), $utf8NoBom)
+
+          $title = "ShibaDown $version — Windows & macOS Helper + 视频号 / 本地助手"
+          $prevEap = $ErrorActionPreference
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag *> $null
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $ErrorActionPreference = $prevEap
+
+          if ($releaseExists) {
+            gh release edit $tag --title $title --notes-file $notesPath --latest
+            if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed' }
+            gh release upload $tag $winExe $winShaFile $macZip $macShaFile $chExe $chShaFile --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
+          } else {
+            gh release create $tag $winExe $winShaFile $macZip $macShaFile $chExe $chShaFile --title $title --notes-file $notesPath --latest
+            if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
+          }
