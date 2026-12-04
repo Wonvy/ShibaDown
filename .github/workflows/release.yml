@@ -115,15 +115,13 @@ jobs:
 
       - name: Build Windows offline installer
         run: |
-          $ErrorActionPreference = 'Stop'
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/build.ps1 -Compiler "$env:NSIS_COMPILER"
-          if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/run-logged.ps1 -Title 'Windows installer build' -Script packaging/windows/build.ps1 -Compiler "$env:NSIS_COMPILER"
+          exit $LASTEXITCODE
 
       - name: Test Windows offline installer
         run: |
-          $ErrorActionPreference = 'Stop'
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/test-installer.ps1
-          if ($LASTEXITCODE -ne 0) { throw 'Windows installer smoke test failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/run-logged.ps1 -Title 'Windows installer test' -Script packaging/windows/test-installer.ps1
+          exit $LASTEXITCODE
 
       - name: Read WeChat Channels version
         run: |
@@ -163,19 +161,18 @@ jobs:
 
       - name: Build WeChat Channels installer
         run: |
-          $ErrorActionPreference = 'Stop'
-          powershell -NoProfile -ExecutionPolicy Bypass -File tools/wechat_channels/build-release.ps1 -Version $env:CHANNELS_VERSION
-          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels application build failed' }
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER"
-          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels installer build failed' }
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -TestMode
-          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels test installer build failed' }
+          $runner = '.github/scripts/run-logged.ps1'
+          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels app build' -Script tools/wechat_channels/build-release.ps1 -Version $env:CHANNELS_VERSION
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels test installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -TestMode
+          exit $LASTEXITCODE
 
       - name: Test WeChat Channels installer
         run: |
-          $ErrorActionPreference = 'Stop'
-          powershell -NoProfile -ExecutionPolicy Bypass -File packaging/wechat_channels/test-installer.ps1 -Installer "build/wechat-installer/ShibaDownChannels-$env:CHANNELS_VERSION-Windows-x64-TestSetup.exe"
-          if ($LASTEXITCODE -ne 0) { throw 'WeChat Channels installer smoke test failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/run-logged.ps1 -Title 'WeChat Channels installer test' -Script packaging/wechat_channels/test-installer.ps1 -Installer "build/wechat-installer/ShibaDownChannels-$env:CHANNELS_VERSION-Windows-x64-TestSetup.exe"
+          exit $LASTEXITCODE
 
       - name: Build macOS archive and store packages
         run: |
