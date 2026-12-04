@@ -107,7 +107,12 @@ $languageLines = foreach ($language in $languages.PSObject.Properties) {
 $languageFile = Join-Path $build 'installer-languages.nsh'
 [IO.File]::WriteAllText($languageFile, ($languageLines -join "`r`n"), $utf8)
 $compilerOptions = @('/NOCONFIG', '/INPUTCHARSET', 'UTF8', '/V2')
+# NSIS builds without OutFileMode print "Invalid command" on stderr; that is a
+# capability probe, not a failure, so do not let 'Stop' turn it into one.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 $modeHelp = & $Compiler /CMDHELP OutFileMode 2>&1 | Out-String
+$ErrorActionPreference = $previousPreference
 if ($modeHelp -match 'OutFileMode\s+.*aio') { $compilerOptions += '/XOutFileMode aio' }
 & $Compiler @compilerOptions "/DVERSION=$version" "/DPAYLOAD=$payload" "/DOUTPUT=$output" "/DICON=$icon" "/DGUIDEEXE=$guideExe" "/DSIDEBAR=$sidebar" "/DLANGFILE=$languageFile" "$PSScriptRoot\installer.nsi"
 if ($LASTEXITCODE -ne 0) { throw 'NSIS compilation failed' }

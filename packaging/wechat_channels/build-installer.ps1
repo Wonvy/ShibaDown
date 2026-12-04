@@ -122,7 +122,12 @@ $compilerOptions = @('/NOCONFIG', '/INPUTCHARSET', 'UTF8', '/V2',
     "/DVERSION=$Version", "/DOUTPUT=$Output", "/DPAYLOAD_INCLUDE=$includePath",
     "/DPACKAGE_MANIFEST=$manifestPath", "/DPAYLOAD_SIZE_KB=$sizeKB",
     "/DWEBVIEW_BOOTSTRAPPER=$WebView2Bootstrapper")
+# NSIS builds without OutFileMode print "Invalid command" on stderr; that is a
+# capability probe, not a failure, so do not let 'Stop' turn it into one.
+$previousPreference = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
 $modeHelp = & $Compiler /CMDHELP OutFileMode 2>&1 | Out-String
+$ErrorActionPreference = $previousPreference
 if ($modeHelp -match 'OutFileMode\s+.*aio') { $compilerOptions = @('/XOutFileMode aio') + $compilerOptions }
 if ($TestMode) { $compilerOptions += '/DTEST_MODE' }
 if (Test-Path -LiteralPath $Icon -PathType Leaf) { $compilerOptions += '/DICON=' + [IO.Path]::GetFullPath($Icon) }
