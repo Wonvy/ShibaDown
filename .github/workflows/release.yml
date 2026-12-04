@@ -153,7 +153,9 @@ jobs:
           }
           $hash = (Get-FileHash -LiteralPath $bootstrapper -Algorithm SHA256).Hash
           if ($hash -ne $lock.webview2.sha256) {
-            throw "WebView2 bootstrapper SHA256 mismatch: $hash"
+            # Microsoft rotates the Evergreen bootstrapper behind the fixed link;
+            # build-installer.ps1 still requires a valid Microsoft signature.
+            Write-Output "::warning title=WebView2 bootstrapper updated::Downloaded SHA256 $hash differs from runtime-lock.json; relying on its Microsoft Authenticode signature."
           }
           # build-release.ps1 reuses this venv instead of relying on the py launcher.
           python -m venv build/wechat-release-venv
@@ -164,9 +166,9 @@ jobs:
           $runner = '.github/scripts/run-logged.ps1'
           powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels app build' -Script tools/wechat_channels/build-release.ps1 -Version $env:CHANNELS_VERSION
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER"
+          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -AllowUpdatedWebView2Bootstrapper
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels test installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -TestMode
+          powershell -NoProfile -ExecutionPolicy Bypass -File $runner -Title 'WeChat Channels test installer build' -Script packaging/wechat_channels/build-installer.ps1 -Version $env:CHANNELS_VERSION -Compiler "$env:NSIS_COMPILER" -AllowUpdatedWebView2Bootstrapper -TestMode
           exit $LASTEXITCODE
 
       - name: Test WeChat Channels installer

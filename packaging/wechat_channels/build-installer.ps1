@@ -7,7 +7,10 @@ param(
     [string]$Icon = '',
     [string]$Version = '1.0.0',
     [string]$Output = '',
-    [switch]$TestMode
+    [switch]$TestMode,
+    # Microsoft replaces the Evergreen bootstrapper behind its fixed download link.
+    # Allow a newer file only when it carries a valid Microsoft signature.
+    [switch]$AllowUpdatedWebView2Bootstrapper
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,7 +50,11 @@ if ($signature.Status -ne 'Valid' -or !$signature.SignerCertificate -or
 $bootstrapHash = (Get-FileHash -LiteralPath $WebView2Bootstrapper -Algorithm SHA256).Hash.ToLowerInvariant()
 $runtimeLock = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'runtime-lock.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($bootstrapHash -ne $runtimeLock.webview2.sha256.ToLowerInvariant()) {
-    throw 'The WebView2 bootstrapper hash does not match runtime-lock.json.'
+    if (!$AllowUpdatedWebView2Bootstrapper) {
+        throw 'The WebView2 bootstrapper hash does not match runtime-lock.json.'
+    }
+    Write-Warning ("Using an updated Microsoft-signed WebView2 bootstrapper " +
+        (Get-Item -LiteralPath $WebView2Bootstrapper).VersionInfo.FileVersion + " (SHA256 $bootstrapHash).")
 }
 $required = @('ShibaDownChannels.exe', '_internal\web_assets\index.html',
               '_internal\web_assets\app.js', '_internal\web_assets\app.css')
